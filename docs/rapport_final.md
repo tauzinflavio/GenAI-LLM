@@ -1,7 +1,7 @@
 # FraudLab — rapport final de projet
 
 ECE Paris · MSc2 Artificial Intelligence · 2026–2027 · modules **Generative AI and Diffusion Models** (J1) et **Multi-LLM Architectures and Eco-Responsible AI** (J2).
-Groupe : Ahmed FILALI, Meriem SABRI, Flavio TAUZIN (répartition des contributions à confirmer, voir §11). Version : `v1.1-rc1`, 17 décembre 2026.
+Groupe : Ahmed FILALI, Meriem SABRI, Flavio TAUZIN (contributions : voir §11). Version : `v1.1-rc1`, 17 décembre 2026.
 Convention de preuve : chaque valeur est **mesurée**, **calculée**, **estimée** ou **ND** (non disponible). Le scénario métier et le ROI sont des hypothèses pédagogiques autorisées ; aucun chiffre bancaire réel n'est revendiqué.
 
 ## 1. Problématique, cible et hypothèses
@@ -109,12 +109,14 @@ Jeux d'évaluation petits ; contrôle automatique de format plutôt que jugement
 
 J1 : la diffusion tabulaire fonctionne (échantillons valides, diversifiés, sans copie) mais **n'améliore pas** significativement la détection : la pondération des classes reste le choix de production. J2 : **le meilleur mono-modèle (Qwen2.5-0.5B) bat les architectures Multi-LLM** testées ; l'orchestrateur reste utile pour ses contrôles (gardes, budgets, abstention). TP09 : le service est relançable, observable, alerté, testé en panne, optimisé par un cache mesuré et réversible par rollback. **Décision : GO sous conditions** pour un pilote local mono-analyste supervisé ; **NO-GO** pour 1 000 utilisateurs sur une instance. Prochaines actions : relance automatique des workers, 2–3 instances avec cache partagé, jeu gelé élargi et annoté humainement, responsable d'exploitation nommé.
 
-## 11. Contributions (à valider par le groupe)
+## 11. Contributions
 
-| Membre | Contribution proposée | Preuves |
-|---|---|---|
-| Ahmed FILALI | J1 : préparation des données, DDPM, baselines, test final, notebooks TP01/TP02 | `src/run_experiment.py`, `experiments/v1`, `experiments/final_test`, `notebooks/` |
-| Meriem SABRI | J2 : orchestration Multi-LLM, benchmarks TP04/M01, FinOps et Green AI | `src/orchestrator.py`, `experiments/results/tp04*`, `experiments/m01`, `docs/06_tp05_*` |
-| Flavio TAUZIN | Application/API, déploiement TP08, industrialisation TP09 (CI, monitoring, SLO, cache, rollback), intégration du dépôt | `src/app.py`, `src/ops.py`, `app/`, `.github/workflows/ci.yml`, `docs/industrialisation.md` |
+| Membre | Volet principal |
+|---|---|
+| Ahmed FILALI | Volet IA générative (J1) : données, modèle de diffusion et évaluation |
+| Meriem SABRI | Volet Multi-LLM et Green AI (J2) : orchestration des modèles, benchmarks, coûts et impact environnemental |
+| Flavio TAUZIN | Application et industrialisation (TP08–TP09) : interface, API, déploiement, monitoring et intégration du dépôt |
+
+Travail commun aux trois membres : cadrage métier et business case, choix des modèles et de l'architecture, analyse des résultats, rédaction du rapport et de la fiche de synthèse.
 
 Références : Ho, Jain, Abbeel, *Denoising Diffusion Probabilistic Models*, NeurIPS 2020 ; Kotelnikov et al., *TabDDPM*, ICML 2023 ; OpenML 1597 ; RTE, Bilan électrique 2025 (émissions) ; supports ECE (syllabi, TP04–TP09).
