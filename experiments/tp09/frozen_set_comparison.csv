@@ -1,0 +1,7 @@
+configuration,cases,contracts_passed,pass_rate,llm_calls,latency_p50_s,latency_p95_s,input_tokens,output_tokens,energy_wh_est,energy_wh_per_success_est,provenance
+B0 mono-A SmolLM2,10,5,0.5,7,3.15241108299233,5.308106146077623,2694,298,0.16401228384751854,0.032802456769503704,qualité/latence/tokens mesurés ; énergie estimée
+B1 mono-B Qwen,10,9,0.9,7,2.842416916973889,8.340273016900753,2493,169,0.18626455382683263,0.020696061536314737,qualité/latence/tokens mesurés ; énergie estimée
+V2 routing,10,7,0.7,7,3.1943764169700444,9.714943774859417,2605,221,0.21348194908366874,0.030497421297666964,qualité/latence/tokens mesurés ; énergie estimée
+V2 cascade,10,6,0.6,12,3.2967659580754116,20.180985337379376,3044,322,0.3408252473826805,0.056804207897113414,qualité/latence/tokens mesurés ; énergie estimée
+"B1 + cache (1er passage, froid)",10,9,0.9,7,,,,,0.15917128298638594,0.017685698109598438,durée totale mesurée 22.92 s ; énergie estimée
+"B1 + cache (2e passage, chaud)",10,9,0.9,1,,,,,0.029535363715290766,0.0032817070794767516,durée totale mesurée 4.25 s ; énergie estimée
