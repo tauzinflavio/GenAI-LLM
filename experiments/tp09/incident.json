@@ -1,0 +1,476 @@
+{
+  "environment": {
+    "timestamp_utc": "2026-12-17T15:25:23.191850+00:00",
+    "git_commit": "76d7257db929283a1fd3b3cf0eeb044fe71acecd",
+    "git_dirty": true,
+    "platform": "macOS-27.0.1-arm64-arm-64bit-Mach-O",
+    "machine": "arm64",
+    "python": "3.14.1",
+    "cpu_count": 8,
+    "memory_total_gb": 8.6,
+    "models": {
+      "writer": {
+        "model_id": "HuggingFaceTB/SmolLM2-360M-Instruct",
+        "revision": "a10cc1512eabd3dde888204e902eca88bddb4951"
+      },
+      "verifier": {
+        "model_id": "Qwen/Qwen2.5-0.5B-Instruct",
+        "revision": "7ae557604adf67be50417f59c2c2f167def9a775"
+      }
+    },
+    "prompt_sha256": "9b1f3b4e903434f1d7c6c6a624e77ce40d096eb83767b36b21fa1d14dd1db995",
+    "ops_config_sha256": "9e4c69bfd7828781b1861e2eb34dd65c2f323f5bfdfd1c9659a05a4a23e828e6",
+    "frozen_set_sha256": "348fbc0f0242c07ae3437aef8abbdcd93c98a9ca3ee8a6c55d8d776baab72352",
+    "note": "Mac partagé : autre instance FraudLab inactive présente sur 8784 ; mesures locales, petit N, P95 indicatif."
+  },
+  "timeline": [
+    {
+      "timestamp_utc": "2026-12-17T15:24:37.696494+00:00",
+      "t_s": 3.489,
+      "event": "normal_request",
+      "http": 200,
+      "contract_pass": true,
+      "seconds": 3.485
+    },
+    {
+      "timestamp_utc": "2026-12-17T15:24:39.352150+00:00",
+      "t_s": 5.143,
+      "event": "normal_request",
+      "http": 200,
+      "contract_pass": true,
+      "seconds": 1.654
+    },
+    {
+      "timestamp_utc": "2026-12-17T15:24:41.061568+00:00",
+      "t_s": 6.852,
+      "event": "normal_request",
+      "http": 502,
+      "contract_pass": false,
+      "seconds": 1.709
+    },
+    {
+      "timestamp_utc": "2026-12-17T15:24:42.960996+00:00",
+      "t_s": 8.752,
+      "event": "normal_request",
+      "http": 200,
+      "contract_pass": true,
+      "seconds": 1.899
+    },
+    {
+      "timestamp_utc": "2026-12-17T15:24:48.067978+00:00",
+      "t_s": 13.859,
+      "event": "normal_request",
+      "http": 200,
+      "contract_pass": true,
+      "seconds": 5.107
+    },
+    {
+      "timestamp_utc": "2026-12-17T15:24:50.006849+00:00",
+      "t_s": 15.797,
+      "event": "normal_request",
+      "http": 200,
+      "contract_pass": true,
+      "seconds": 1.939
+    },
+    {
+      "timestamp_utc": "2026-12-17T15:24:51.638157+00:00",
+      "t_s": 17.429,
+      "event": "normal_request",
+      "http": 200,
+      "contract_pass": true,
+      "seconds": 1.631
+    },
+    {
+      "timestamp_utc": "2026-12-17T15:24:53.247050+00:00",
+      "t_s": 19.038,
+      "event": "normal_request",
+      "http": 200,
+      "contract_pass": true,
+      "seconds": 1.609
+    },
+    {
+      "timestamp_utc": "2026-12-17T15:24:54.948578+00:00",
+      "t_s": 20.739,
+      "event": "normal_request",
+      "http": 200,
+      "contract_pass": true,
+      "seconds": 1.701
+    },
+    {
+      "timestamp_utc": "2026-12-17T15:24:57.045510+00:00",
+      "t_s": 22.836,
+      "event": "normal_request",
+      "http": 200,
+      "contract_pass": true,
+      "seconds": 2.096
+    },
+    {
+      "timestamp_utc": "2026-12-17T15:24:57.063393+00:00",
+      "t_s": 22.854,
+      "event": "fault_injected",
+      "fault": "SIGTERM du processus Qwen (verifier) de cette instance",
+      "pid": 35545
+    },
+    {
+      "timestamp_utc": "2026-12-17T15:24:57.587453+00:00",
+      "t_s": 23.378,
+      "event": "probes_during_fault",
+      "health_http": 200,
+      "ready_http": 503
+    },
+    {
+      "timestamp_utc": "2026-12-17T15:24:57.612999+00:00",
+      "t_s": 23.404,
+      "event": "request_during_fault",
+      "http": 503,
+      "seconds": 0.025
+    },
+    {
+      "timestamp_utc": "2026-12-17T15:24:57.622283+00:00",
+      "t_s": 23.413,
+      "event": "request_during_fault",
+      "http": 503,
+      "seconds": 0.009
+    },
+    {
+      "timestamp_utc": "2026-12-17T15:24:57.630253+00:00",
+      "t_s": 23.421,
+      "event": "request_during_fault",
+      "http": 503,
+      "seconds": 0.008
+    },
+    {
+      "timestamp_utc": "2026-12-17T15:24:57.637870+00:00",
+      "t_s": 23.428,
+      "event": "request_during_fault",
+      "http": 503,
+      "seconds": 0.008
+    },
+    {
+      "timestamp_utc": "2026-12-17T15:24:57.644613+00:00",
+      "t_s": 23.435,
+      "event": "request_during_fault",
+      "http": 503,
+      "seconds": 0.007
+    },
+    {
+      "timestamp_utc": "2026-12-17T15:24:57.657875+00:00",
+      "t_s": 23.448,
+      "event": "alert_check",
+      "availability_alert_firing": true,
+      "alert": {
+        "timestamp_utc": "2026-12-17T15:24:57.604818+00:00",
+        "alert": "disponibilite",
+        "transition": "ok->firing",
+        "state": "firing",
+        "sli": "availability",
+        "value": 0.9,
+        "threshold": 0.95,
+        "window_requests": 10,
+        "sample": 10,
+        "action": "Runbook : /readyz, puis POST /api/recover ; vérifier une inférence réelle conforme après reprise."
+      }
+    },
+    {
+      "timestamp_utc": "2026-12-17T15:24:57.664682+00:00",
+      "t_s": 23.455,
+      "event": "degraded_mode_cached_request",
+      "http": 200,
+      "note": "réponse déjà validée servie par le cache pendant la panne"
+    },
+    {
+      "timestamp_utc": "2026-12-17T15:24:57.667809+00:00",
+      "t_s": 23.458,
+      "event": "recovery_requested",
+      "http": 202
+    },
+    {
+      "timestamp_utc": "2026-12-17T15:25:07.780222+00:00",
+      "t_s": 33.571,
+      "event": "ready_again",
+      "ready_http": 200
+    },
+    {
+      "timestamp_utc": "2026-12-17T15:25:13.490419+00:00",
+      "t_s": 39.281,
+      "event": "request_after_recovery",
+      "http": 200,
+      "contract_pass": true,
+      "cache": "miss",
+      "seconds": 5.71
+    },
+    {
+      "timestamp_utc": "2026-12-17T15:25:16.596775+00:00",
+      "t_s": 42.387,
+      "event": "request_after_recovery",
+      "http": 200,
+      "contract_pass": true,
+      "cache": "miss",
+      "seconds": 3.104
+    },
+    {
+      "timestamp_utc": "2026-12-17T15:25:18.340732+00:00",
+      "t_s": 44.131,
+      "event": "request_after_recovery",
+      "http": 200,
+      "contract_pass": true,
+      "cache": "miss",
+      "seconds": 1.744
+    },
+    {
+      "timestamp_utc": "2026-12-17T15:25:20.002565+00:00",
+      "t_s": 45.793,
+      "event": "request_after_recovery",
+      "http": 200,
+      "contract_pass": true,
+      "cache": "miss",
+      "seconds": 1.662
+    },
+    {
+      "timestamp_utc": "2026-12-17T15:25:21.577853+00:00",
+      "t_s": 47.369,
+      "event": "request_after_recovery",
+      "http": 200,
+      "contract_pass": true,
+      "cache": "miss",
+      "seconds": 1.575
+    },
+    {
+      "timestamp_utc": "2026-12-17T15:25:21.585281+00:00",
+      "t_s": 47.376,
+      "event": "request_after_recovery",
+      "http": 200,
+      "contract_pass": true,
+      "cache": "hit",
+      "seconds": 0.007
+    },
+    {
+      "timestamp_utc": "2026-12-17T15:25:21.591971+00:00",
+      "t_s": 47.383,
+      "event": "request_after_recovery",
+      "http": 200,
+      "contract_pass": true,
+      "cache": "hit",
+      "seconds": 0.007
+    },
+    {
+      "timestamp_utc": "2026-12-17T15:25:21.597913+00:00",
+      "t_s": 47.389,
+      "event": "request_after_recovery",
+      "http": 200,
+      "contract_pass": true,
+      "cache": "hit",
+      "seconds": 0.006
+    },
+    {
+      "timestamp_utc": "2026-12-17T15:25:21.604911+00:00",
+      "t_s": 47.396,
+      "event": "request_after_recovery",
+      "http": 200,
+      "contract_pass": true,
+      "cache": "hit",
+      "seconds": 0.007
+    },
+    {
+      "timestamp_utc": "2026-12-17T15:25:21.611149+00:00",
+      "t_s": 47.402,
+      "event": "request_after_recovery",
+      "http": 200,
+      "contract_pass": true,
+      "cache": "hit",
+      "seconds": 0.006
+    },
+    {
+      "timestamp_utc": "2026-12-17T15:25:21.617354+00:00",
+      "t_s": 47.408,
+      "event": "request_after_recovery",
+      "http": 200,
+      "contract_pass": true,
+      "cache": "hit",
+      "seconds": 0.006
+    },
+    {
+      "timestamp_utc": "2026-12-17T15:25:21.623331+00:00",
+      "t_s": 47.414,
+      "event": "request_after_recovery",
+      "http": 200,
+      "contract_pass": true,
+      "cache": "hit",
+      "seconds": 0.006
+    }
+  ],
+  "alerts_history": [
+    {
+      "timestamp_utc": "2026-12-17T15:24:57.040610+00:00",
+      "alert": "latence_p95",
+      "transition": "ok->firing",
+      "state": "firing",
+      "sli": "latency_p95_s",
+      "value": 4.442242424632422,
+      "threshold": 3.0,
+      "window_requests": 20,
+      "sample": 10,
+      "action": "Vérifier cpu_percent/rss_mb et la concurrence ; limiter la charge, garder admission = 1, utiliser le cache."
+    },
+    {
+      "timestamp_utc": "2026-12-17T15:24:57.603194+00:00",
+      "alert": "succes_metier",
+      "transition": "ok->firing",
+      "state": "firing",
+      "sli": "success_rate",
+      "value": 0.8181818181818182,
+      "threshold": 0.9,
+      "window_requests": 20,
+      "sample": 11,
+      "action": "Consulter traces (outcome, error) ; si 429 : réduire la charge ou activer le cache ; si invalid_output : revenir au prompt/tag stable."
+    },
+    {
+      "timestamp_utc": "2026-12-17T15:24:57.604818+00:00",
+      "alert": "disponibilite",
+      "transition": "ok->firing",
+      "state": "firing",
+      "sli": "availability",
+      "value": 0.9,
+      "threshold": 0.95,
+      "window_requests": 10,
+      "sample": 10,
+      "action": "Runbook : /readyz, puis POST /api/recover ; vérifier une inférence réelle conforme après reprise."
+    },
+    {
+      "timestamp_utc": "2026-12-17T15:25:21.603374+00:00",
+      "alert": "disponibilite",
+      "transition": "firing->ok",
+      "state": "ok",
+      "sli": "availability",
+      "value": 1.0,
+      "threshold": 0.95,
+      "window_requests": 10,
+      "sample": 10,
+      "action": "Runbook : /readyz, puis POST /api/recover ; vérifier une inférence réelle conforme après reprise."
+    }
+  ],
+  "alert_fired": true,
+  "alert_resolved": true,
+  "recovery_seconds_fault_to_first_real_inference": 16.427,
+  "detection": "readiness 503 + alerte SLO disponibilite (console + logs/alerts.jsonl + /api/ops/alerts)",
+  "bounded_behaviour": "503 immédiat, aucune file, aucun appel externe ; réponses déjà validées servies par le cache",
+  "final_metrics": {
+    "window_requests": 28,
+    "traffic": {
+      "requests": 28,
+      "req_per_s": 0.6373701873380961,
+      "success_rate": 0.7857142857142857,
+      "error_rate": 0.21428571428571427,
+      "timeouts": 0,
+      "rejected_429": 0,
+      "unavailable_503": 5
+    },
+    "latency_s": {
+      "p50": 1.6363416870008223,
+      "p95": 5.012091088987653,
+      "p99_indicative": null,
+      "samples": 22
+    },
+    "llmops": {
+      "input_tokens": 5256,
+      "output_tokens": 376,
+      "llm_calls": 15,
+      "calls_by_model": {
+        "Qwen/Qwen2.5-0.5B-Instruct": 15
+      },
+      "fallback_rate": 0.0,
+      "cache_hits": 8,
+      "cache_hit_rate": 0.2857142857142857
+    },
+    "finops_green_estimated": {
+      "energy_wh_est": 0.2532337554875994,
+      "co2e_g_est": 0.005064675109751988,
+      "cost_eur_est": 5.064675109751988e-05,
+      "cost_per_success_eur_est": 2.3021250498872675e-06,
+      "api_cost_eur_measured": 0.0,
+      "method": "Estimation : durée mesurée de la requête × 25 W supposés (scénario central TP05 10/25/50 W, Mac M2 sans wattmètre) ; facteur RTE 2025 émissions directes 20 gCO2e/kWh (déjà utilisé en TP05) ; prix 0,20 EUR/kWh hypothèse arrondie. Exclut chargement, fabrication, réseau, veille."
+    },
+    "saturation": {
+      "last_cpu_percent": 25.0,
+      "last_rss_mb": 2149.072896,
+      "admission_concurrency": 1
+    },
+    "slo": [
+      {
+        "name": "succes_metier",
+        "sli": "success_rate",
+        "value": 0.75,
+        "threshold": 0.9,
+        "direction": "min",
+        "window_requests": 20,
+        "sample": 20,
+        "enough_data": true,
+        "status": "breach",
+        "action": "Consulter traces (outcome, error) ; si 429 : réduire la charge ou activer le cache ; si invalid_output : revenir au prompt/tag stable."
+      },
+      {
+        "name": "latence_p95",
+        "sli": "latency_p95_s",
+        "value": 3.8679577374132323,
+        "threshold": 3.0,
+        "direction": "max",
+        "window_requests": 20,
+        "sample": 20,
+        "enough_data": true,
+        "status": "breach",
+        "action": "Vérifier cpu_percent/rss_mb et la concurrence ; limiter la charge, garder admission = 1, utiliser le cache."
+      },
+      {
+        "name": "disponibilite",
+        "sli": "availability",
+        "value": 1.0,
+        "threshold": 0.95,
+        "direction": "min",
+        "window_requests": 10,
+        "sample": 10,
+        "enough_data": true,
+        "status": "ok",
+        "action": "Runbook : /readyz, puis POST /api/recover ; vérifier une inférence réelle conforme après reprise."
+      },
+      {
+        "name": "cout_par_succes",
+        "sli": "cost_per_success_eur",
+        "value": 1.6215545409229687e-06,
+        "threshold": 0.01,
+        "direction": "max",
+        "window_requests": 20,
+        "sample": 20,
+        "enough_data": true,
+        "status": "ok",
+        "action": "Vérifier la répartition par modèle et le taux de fallback ; préférer mono_b ou le cache."
+      }
+    ],
+    "alerts": {
+      "latence_p95": {
+        "state": "firing",
+        "since": "2026-12-17T15:24:57.040610+00:00"
+      },
+      "succes_metier": {
+        "state": "firing",
+        "since": "2026-12-17T15:24:57.603194+00:00"
+      },
+      "disponibilite": {
+        "state": "ok",
+        "since": "2026-12-17T15:25:21.603374+00:00"
+      }
+    },
+    "cache": {
+      "enabled": true,
+      "entries": 14,
+      "hits": 8,
+      "misses": 20,
+      "hit_rate": 0.2857142857142857,
+      "max_entries": 256,
+      "ttl_s": 3600
+    },
+    "service_version": "0.3.0-rc1",
+    "config_version": "ops-1.0",
+    "ready": true,
+    "generated_utc": "2026-12-17T15:25:21.630997+00:00"
+  }
+}

@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FraudLab — tableau de bord opérationnel</title>
+<style>
+:root{color-scheme:dark;--base:#11141e;--surface:#1a1e2b;--text:#eff1fa;--muted:#a3acc4;--line:#30364a;--green:#75d6b4;--amber:#ecc17c;--red:#f29aab;--accent:#7c86f5;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:15px;background:var(--base);color:var(--text)}
+*{box-sizing:border-box}body{margin:0;padding:22px;max-width:1500px;margin:auto}a{color:var(--accent)}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:18px}
+h1{font-size:22px;margin:0}h2{font-size:15px;margin:0 0 12px;color:var(--muted);text-transform:uppercase;letter-spacing:.6px}
+.sub{color:var(--muted);font-size:13px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px}.wide{grid-column:1/-1}
+.kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.kpi .v{font-size:24px;font-weight:650;font-variant-numeric:tabular-nums}.kpi .l{font-size:12px;color:var(--muted)}
+table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);white-space:nowrap}th{color:var(--muted);font-weight:500}
+.ok{color:var(--green)}.breach,.firing{color:var(--red);font-weight:600}.insufficient_data{color:var(--muted)}
+.pill{display:inline-block;padding:2px 9px;border-radius:99px;border:1px solid var(--line);font-size:12px}
+button{font:inherit;background:var(--accent);color:#fff;border:0;border-radius:9px;padding:8px 14px;cursor:pointer}button.ghost{background:transparent;border:1px solid var(--line);color:var(--text)}
+.scroll{overflow-x:auto}svg{width:100%;height:70px}.note{font-size:12px;color:var(--muted);margin-top:8px}
+</style></head><body>
+<header><div><h1>Tableau de bord opérationnel — FraudLab</h1><div class="sub">Alimenté par les requêtes réelles de <code>/v1/generate</code> et <code>/api/analyze</code> (SQLite + logs/requests.jsonl). Rafraîchi toutes les 2 s.</div></div>
+<div><span id="ready" class="pill">…</span> <span id="version" class="pill">…</span> <button id="probe">Envoyer une requête métier de test</button> <a class="pill" href="/">← Application</a></div></header>
+<div class="grid">
+ <div class="card"><h2>Trafic et fiabilité</h2><div class="kpis">
+  <div class="kpi"><div class="v" id="req">–</div><div class="l">requêtes (fenêtre)</div></div>
+  <div class="kpi"><div class="v" id="rps">–</div><div class="l">débit req/s</div></div>
+  <div class="kpi"><div class="v" id="succ">–</div><div class="l">succès métier</div></div>
+  <div class="kpi"><div class="v" id="err">–</div><div class="l">erreurs 5xx · 429 · 504</div></div></div></div>
+ <div class="card"><h2>Performance</h2><div class="kpis">
+  <div class="kpi"><div class="v" id="p50">–</div><div class="l">latence P50 (s)</div></div>
+  <div class="kpi"><div class="v" id="p95">–</div><div class="l">latence P95 (s)</div></div>
+  <div class="kpi"><div class="v" id="p99">–</div><div class="l">P99 (si ≥ 100 éch.)</div></div>
+  <div class="kpi"><div class="v" id="lat-n">–</div><div class="l">échantillons HTTP 200</div></div></div>
+  <svg id="spark" viewBox="0 0 300 70" preserveAspectRatio="none" aria-label="Latence des dernières requêtes"></svg></div>
+ <div class="card"><h2>LLMOps / FinOps</h2><div class="kpis">
+  <div class="kpi"><div class="v" id="tok">–</div><div class="l">tokens entrée / sortie</div></div>
+  <div class="kpi"><div class="v" id="calls">–</div><div class="l">appels LLM · fallback</div></div>
+  <div class="kpi"><div class="v" id="cost">–</div><div class="l">coût estimé / succès (EUR)</div></div>
+  <div class="kpi"><div class="v" id="cache">–</div><div class="l">cache hit rate</div></div></div>
+  <div class="note" id="bymodel"></div></div>
+ <div class="card"><h2>Ressources · Green AI</h2><div class="kpis">
+  <div class="kpi"><div class="v" id="cpu">–</div><div class="l">CPU machine (%)</div></div>
+  <div class="kpi"><div class="v" id="rss">–</div><div class="l">RAM service + modèles (Mo)</div></div>
+  <div class="kpi"><div class="v" id="wh">–</div><div class="l">énergie estimée (Wh)</div></div>
+  <div class="kpi"><div class="v" id="co2">–</div><div class="l">CO₂e estimé (g)</div></div></div>
+  <div class="note">Énergie/CO₂e/coût : <b>estimations</b> (durée mesurée × puissance supposée), voir configs/ops.json.</div></div>
+ <div class="card wide"><h2>SLO (seuils fixés avant les essais)</h2><div class="scroll"><table><thead><tr><th>Objectif</th><th>SLI</th><th>Valeur</th><th>Seuil</th><th>Fenêtre</th><th>Statut</th><th>Action</th></tr></thead><tbody id="slo"></tbody></table></div></div>
+ <div class="card wide"><h2>Alertes (historique horodaté)</h2><div class="scroll"><table><thead><tr><th>Horodatage UTC</th><th>Alerte</th><th>Transition</th><th>Valeur</th><th>Seuil</th><th>Action</th></tr></thead><tbody id="alerts"></tbody></table></div></div>
+ <div class="card wide"><h2>Qualité hors ligne (jeu gelé, campagne TP09 datée)</h2><div class="scroll" id="quality">–</div></div>
+ <div class="card wide"><h2>Traces récentes (corrélées par request_id / trace_id)</h2><div class="scroll"><table><thead><tr><th>Horodatage</th><th>request_id</th><th>trace_id</th><th>Endpoint</th><th>Stratégie</th><th>HTTP</th><th>Résultat</th><th>Durée s</th><th>Appels</th><th>Tokens in/out</th><th>Modèles</th><th>Cache</th><th>Erreur</th></tr></thead><tbody id="traces"></tbody></table></div>
+ <div class="note">Aucun prompt brut ni sortie libre n'est journalisé.</div></div>
+</div>
+<script>
+const $=s=>document.querySelector(s);
+const f=(v,d=2)=>v===null||v===undefined?'–':(typeof v==='number'?v.toFixed(d):v);
+const pct=v=>v===null||v===undefined?'–':(100*v).toFixed(1)+' %';
+const esc=v=>String(v??'–').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function refresh(){
+  try{
+    const [m,a,t,q]=await Promise.all(['/api/ops/metrics','/api/ops/alerts','/api/ops/traces?limit=25','/api/ops/quality'].map(u=>fetch(u).then(r=>r.json())));
+    $('#ready').textContent=m.ready?'prêt (/ready)':'non prêt (/ready)';$('#ready').className='pill '+(m.ready?'ok':'breach');
+    $('#version').textContent='service '+m.service_version+' · '+m.config_version;
+    const tr=m.traffic;$('#req').textContent=tr.requests;$('#rps').textContent=f(tr.req_per_s);$('#succ').textContent=pct(tr.success_rate);
+    $('#err').textContent=`${pct(tr.error_rate)} · ${tr.rejected_429} · ${tr.timeouts}`;
+    const l=m.latency_s;$('#p50').textContent=f(l.p50);$('#p95').textContent=f(l.p95);$('#p99').textContent=f(l.p99_indicative);$('#lat-n').textContent=l.samples;
+    const o=m.llmops;$('#tok').textContent=o.input_tokens+' / '+o.output_tokens;$('#calls').textContent=o.llm_calls+' · '+pct(o.fallback_rate);
+    $('#cost').textContent=m.finops_green_estimated.cost_per_success_eur_est===null?'–':m.finops_green_estimated.cost_per_success_eur_est.toExponential(2);
+    $('#cache').textContent=(m.cache.enabled?'':'désactivé · ')+pct(o.cache_hit_rate);
+    $('#bymodel').textContent='Appels par modèle : '+(Object.entries(o.calls_by_model).map(([k,v])=>k+' = '+v).join(' · ')||'–');
+    $('#cpu').textContent=f(m.saturation.last_cpu_percent,0);$('#rss').textContent=f(m.saturation.last_rss_mb,0);
+    $('#wh').textContent=f(m.finops_green_estimated.energy_wh_est,3);$('#co2').textContent=f(m.finops_green_estimated.co2e_g_est,4);
+    $('#slo').innerHTML=m.slo.map(s=>`<tr><td>${esc(s.name)}</td><td>${esc(s.sli)}</td><td>${f(s.value,3)}</td><td>${s.direction==='min'?'≥':'≤'} ${s.threshold}</td><td>${s.sample}/${s.window_requests}</td><td class="${s.status}">${s.status}</td><td>${esc(s.action)}</td></tr>`).join('');
+    $('#alerts').innerHTML=a.history.length?a.history.map(e=>`<tr><td>${esc(e.timestamp_utc)}</td><td>${esc(e.alert)}</td><td class="${e.state}">${esc(e.transition)}</td><td>${f(e.value,3)}</td><td>${e.threshold}</td><td>${esc(e.action)}</td></tr>`).join(''):'<tr><td colspan="6">Aucune alerte déclenchée.</td></tr>';
+    $('#traces').innerHTML=t.map(r=>`<tr><td>${esc(r.timestamp_utc.slice(11,23))}</td><td>${esc(r.request_id.slice(0,8))}</td><td>${esc((r.trace_id||'–').slice(0,8))}</td><td>${esc(r.endpoint)}</td><td>${esc(r.strategy)}</td><td>${r.http_status}</td><td class="${r.outcome==='success'?'ok':'breach'}">${esc(r.outcome)}</td><td>${f(r.seconds)}</td><td>${r.calls}</td><td>${r.input_tokens}/${r.output_tokens}</td><td>${esc((r.models||[]).map(x=>x.split('/')[1]).join(', '))}</td><td>${esc(r.cache)}</td><td>${esc(r.error)}</td></tr>`).join('');
+    const lat=t.filter(r=>r.http_status===200).map(r=>r.seconds).reverse();
+    if(lat.length>1){const mx=Math.max(...lat,3.2);const pts=lat.map((v,i)=>`${(i/(lat.length-1)*300).toFixed(1)},${(70-v/mx*65).toFixed(1)}`).join(' ');
+      const y3=(70-3/mx*65).toFixed(1);$('#spark').innerHTML=`<line x1="0" x2="300" y1="${y3}" y2="${y3}" stroke="#f29aab" stroke-dasharray="4 4"/><polyline fill="none" stroke="#7c86f5" stroke-width="2" points="${pts}"/>`;}
+    $('#quality').innerHTML=q&&q.rows?`<div class="note">${esc(q.note)}</div><table><thead><tr><th>Configuration</th><th>Cas</th><th>Contrats réussis</th><th>Taux</th><th>P95 s</th><th>Tokens in/out</th></tr></thead><tbody>${q.rows.map(r=>`<tr><td>${esc(r.configuration)}</td><td>${r.cases}</td><td>${r.contracts_passed}</td><td>${pct(r.pass_rate)}</td><td>${f(r.latency_p95_s)}</td><td>${r.input_tokens}/${r.output_tokens}</td></tr>`).join('')}</tbody></table>`:'Campagne de qualité TP09 non encore exécutée.';
+  }catch(e){$('#ready').textContent='service injoignable';$('#ready').className='pill breach';}
+}
+$('#probe').onclick=async()=>{$('#probe').disabled=true;try{await fetch('/v1/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({amount:20,score:0.1,needs_review:false,strategy:'mono_b'})});}finally{$('#probe').disabled=false;refresh();}};
+refresh();setInterval(refresh,2000);
+</script></body></html>

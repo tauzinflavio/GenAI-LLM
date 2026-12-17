@@ -1,0 +1,57 @@
+{
+  "version": "ops-1.0",
+  "fixed_before_tests_utc": "2026-12-17",
+  "dashboard_window_requests": 50,
+  "slos": [
+    {
+      "name": "succes_metier",
+      "sli": "success_rate",
+      "direction": "min",
+      "threshold": 0.9,
+      "window_requests": 20,
+      "min_requests": 10,
+      "justification": "Contrat JSON exact sur les requêtes reçues (429/503 comptés en échec). 90 % car une revue humaine et un rapport déterministe de repli existent ; TP04 mono_b = 9/10 sur le jeu gelé.",
+      "action": "Consulter traces (outcome, error) ; si 429 : réduire la charge ou activer le cache ; si invalid_output : revenir au prompt/tag stable."
+    },
+    {
+      "name": "latence_p95",
+      "sli": "latency_p95_s",
+      "direction": "max",
+      "threshold": 3.0,
+      "window_requests": 20,
+      "min_requests": 10,
+      "justification": "Un analyste attend la note d'aide à la revue ; 3 s = exemple TP09, cohérent avec le p95 TP08 de 1,99 s à concurrence 1.",
+      "action": "Vérifier cpu_percent/rss_mb et la concurrence ; limiter la charge, garder admission = 1, utiliser le cache."
+    },
+    {
+      "name": "disponibilite",
+      "sli": "availability",
+      "direction": "min",
+      "threshold": 0.95,
+      "window_requests": 10,
+      "min_requests": 3,
+      "justification": "Détection rapide d'un processus modèle arrêté (503) ; fenêtre courte pour une démonstration locale.",
+      "action": "Runbook : /readyz, puis POST /api/recover ; vérifier une inférence réelle conforme après reprise."
+    },
+    {
+      "name": "cout_par_succes",
+      "sli": "cost_per_success_eur",
+      "direction": "max",
+      "threshold": 0.01,
+      "window_requests": 20,
+      "min_requests": 10,
+      "justification": "Coût électrique estimé par succès ; très inférieur au coût d'exploitation hypothétique de 0,33 EUR/alerte (scénario central). Estimation, pas facture.",
+      "action": "Vérifier la répartition par modèle et le taux de fallback ; préférer mono_b ou le cache."
+    }
+  ],
+  "green": {
+    "power_w_assumed": 25,
+    "carbon_g_per_kwh": 20.0,
+    "electricity_eur_per_kwh": 0.20,
+    "method": "Estimation : durée mesurée de la requête × 25 W supposés (scénario central TP05 10/25/50 W, Mac M2 sans wattmètre) ; facteur RTE 2025 émissions directes 20 gCO2e/kWh (déjà utilisé en TP05) ; prix 0,20 EUR/kWh hypothèse arrondie. Exclut chargement, fabrication, réseau, veille."
+  },
+  "cache": {
+    "max_entries": 256,
+    "ttl_s": 3600
+  }
+}

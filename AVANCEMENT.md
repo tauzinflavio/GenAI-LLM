@@ -1,3 +1,3 @@
-# Avancement actuel — TP et projet commun
-TP01/02 exécutés, assertions et figures présentes. C2/C3, DDPM, TP03/04, TP05, TP08 et M01 réunis dans FraudLab. Coûts détaillés, model card, architecture/ADR une page, sept écrans et atelier de relecture ajoutés.
-Consulter docs/30_matrice_TP_projet_final.md et docs/31_taches_groupe.md. Le groupe a confirmé que les responsabilités restent à décider. Aucune annotation humaine n’est inventée. Le coût complet et l’énergie réels sont ND ; les estimations autorisées sont séparées. Soutenance et PowerPoint exclus.
+# Avancement — 17 décembre 2026
+TP01–TP08 terminés (voir docs/30_matrice_TP_projet_final.md). TP09 réalisé : CI, health/ready, observabilité, SLO et alertes déclenchées, panne et reprise, cache mesuré avant/après, rollback testé, checklist readiness (docs/industrialisation.md). Livrables du mail : rapport final (docs/rapport_final.md + PDF), one-pager (docs/one_pager.md + PDF), dépôt GitHub.
+Restant au groupe : valider noms de famille et contributions (configs/team.json, README, one-pager), annotation humaine des sorties (/review), préparer la démonstration de 5 min.

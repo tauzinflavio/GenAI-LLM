@@ -1,0 +1,42 @@
+# CI locale — 2026-12-17T15:26:28Z — commit 85fdb1e — Darwin arm64
+== compilation
+== tests ops
+22 tests ops réussis
+== orchestration
+14 tests réussis
+== versions + gate
+75 contrôles de versions réussis
+== smoke chaîne
+smoke chaîne métier OK : 3 requêtes, 1 appel modèle, 2 hits cache, métriques alimentées
+== smoke HTTP réel (port 8792)
+{
+  "timestamp_utc": "2026-12-17T15:26:50.635257+00:00",
+  "health_http": 200,
+  "ready_http": 200,
+  "inference_http": 200,
+  "trace_id": "64e18dcd-e0cb-4ea1-a1a2-3ceaa3546e10",
+  "status": "accepted",
+  "contract_pass": true,
+  "seconds": 2.586565791047178,
+  "models": [
+    {
+      "role": "writer",
+      "model_id": "HuggingFaceTB/SmolLM2-360M-Instruct",
+      "revision": "a10cc1512eabd3dde888204e902eca88bddb4951",
+      "alive": true
+    },
+    {
+      "role": "verifier",
+      "model_id": "Qwen/Qwen2.5-0.5B-Instruct",
+      "revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+      "alive": true
+    }
+  ],
+  "real_inference": true,
+  "prompt_recorded": false,
+  "output_recorded": false,
+  "calls": 1,
+  "scope": "local CPU, fixed fictional request; HTTP success distinct from contract quality"
+}
+smoke HTTP réel OK 64e18dcd-e0cb-4ea1-a1a2-3ceaa3546e10
+CI locale : SUCCÈS

@@ -22,11 +22,13 @@ from scipy.io import arff
 
 from benchmark_llm import assess
 from run_experiment import NoisePredictor, sample_diffusion
-from orchestrator import ModelWorker, Orchestrator, expected_report, Policy
+from orchestrator import ModelWorker, Orchestrator, expected_report, Policy, PROMPT
+from ops import Ops, ResponseCache, load_config
+import psutil
 from dataclasses import asdict
 
 ROOT = Path(__file__).resolve().parents[1]
-DB = ROOT / 'data/local_app.sqlite'
+DB = Path(os.environ.get('FRAUDLAB_DB', ROOT / 'data/local_app.sqlite'))
 WORKERS = {}
 RECOVERING = False
 SERVICE_LOCK = threading.Lock()
@@ -46,7 +48,8 @@ async def lifespan(app):
     for worker in WORKERS.values():
         worker.close()
 
-app = FastAPI(title='FraudLab ECE — prototype local', version='0.2', lifespan=lifespan)
+VERSION = '0.3.0-rc1'
+app = FastAPI(title='FraudLab ECE — prototype local', version=VERSION, lifespan=lifespan)
 LOCK = threading.Lock()
 MODEL = joblib.load(ROOT / 'models/B1_class_weight_42.joblib')
 SCALER = joblib.load(ROOT / 'models/detector_scaler.joblib')
@@ -54,6 +57,28 @@ METRICS = pd.read_csv(ROOT / 'experiments/v1/metrics.csv')
 THRESHOLD = float(METRICS[(METRICS.configuration == 'B1_class_weight') & (METRICS.seed == 42)].threshold.iloc[0])
 with sqlite3.connect(DB) as connection:
     connection.execute('CREATE TABLE IF NOT EXISTS events (id TEXT PRIMARY KEY, created TEXT, kind TEXT, payload TEXT)')
+OPS_CONFIG = load_config()
+OPS = Ops(DB, Path(os.environ.get('FRAUDLAB_LOG_DIR', ROOT / 'logs')), OPS_CONFIG)
+CACHE = ResponseCache(OPS_CONFIG['cache']['max_entries'], OPS_CONFIG['cache']['ttl_s'],
+                      enabled=os.environ.get('FRAUDLAB_CACHE', '0') == '1')
+PROMPT_SHA = hashlib.sha256(PROMPT.encode()).hexdigest()
+PROCESS = psutil.Process()
+
+
+def model_versions():
+    models = json.loads((ROOT / 'configs/llm_models.json').read_text())
+    return {role: models[role]['revision'] for role in ['writer', 'verifier']}
+
+
+def saturation():
+    # CPU/RAM du service et de ses processus modèles (enfants).
+    try:
+        processes = [PROCESS] + PROCESS.children(recursive=True)
+        rss = sum(p.memory_info().rss for p in processes) / 1e6
+        cpu = psutil.cpu_percent(interval=None)
+        return cpu, rss
+    except psutil.Error:
+        return None, None
 
 
 def persist(kind, payload):
@@ -63,6 +88,16 @@ def persist(kind, payload):
         connection.execute('INSERT INTO events VALUES (?, ?, ?, ?)',
                            (event_id, datetime.now(timezone.utc).isoformat(), kind, json.dumps(payload, allow_nan=False)))
     return event_id
+
+
+@app.middleware('http')
+async def request_id(request: Request, call_next):
+    # Identifiant corrélé : repris de l'en-tête client s'il est sûr, sinon généré.
+    supplied = request.headers.get('x-request-id', '')
+    request.state.request_id = supplied if supplied.replace('-', '').isalnum() and len(supplied) <= 64 else str(uuid.uuid4())
+    response = await call_next(request)
+    response.headers['X-Request-ID'] = request.state.request_id
+    return response
 
 
 @app.middleware('http')
@@ -199,7 +234,7 @@ def predict(transaction: Transaction):
 
 
 @app.post('/api/analyze')
-def analyze(request: Analysis):
+def analyze(request: Analysis, http_request: Request):
     prediction=find_prediction(request.prediction_id)
     facts={k:prediction[k] for k in ['amount','score','needs_review']}
     if request.mode == 'template':
@@ -208,14 +243,27 @@ def analyze(request: Analysis):
         result=dict(mode='template',text=text,seconds=0,execution='règle déterministe',facts=facts)
     else:
         case={'id':'APP','category':'interactive','facts':facts,'expected':expected_report(facts),'complex':False}
+        request_id=getattr(http_request.state,'request_id',str(uuid.uuid4()))
+        started=time.perf_counter()
+        def log(code,outcome,record=None,error=None):
+            cpu,rss=saturation();traces=(record or {}).get('traces',[])
+            OPS.record(request_id=request_id,trace_id=(record or {}).get('trace_id'),endpoint='/api/analyze',strategy=request.mode,
+                       http_status=code,outcome=outcome,contract_pass=bool((record or {}).get('contract_pass')),seconds=time.perf_counter()-started,
+                       calls=(record or {}).get('calls',0),fallback=len(traces)>1,input_tokens=(record or {}).get('input_tokens',0),
+                       output_tokens=(record or {}).get('output_tokens',0),models=[t.get('model_id') for t in traces],prompt_sha256=PROMPT_SHA,
+                       config_version=OPS_CONFIG['version'],cache='off',error=error,cpu_percent=cpu,rss_mb=rss)
         if not SERVICE_LOCK.acquire(blocking=False):
+            log(429,'rejected_capacity',error='capacity_busy')
             raise HTTPException(429,'Une analyse est en cours. Réessayer après sa fin.')
         try:
             if not all(role in WORKERS and WORKERS[role].alive() for role in ['writer','verifier']):
+                log(503,'unavailable',error='backend_unavailable')
                 raise HTTPException(503,'Les modèles sont indisponibles. Relancer le service local.')
             record=Orchestrator(WORKERS).run(case,request.mode)
         finally:
             SERVICE_LOCK.release()
+        log(200 if record['status']!='failed' else 502,'success' if record['contract_pass'] else ('failed' if record['status']=='failed' else 'invalid_contract'),record,
+            error=None if record['contract_pass'] else record.get('reason'))
         result=dict(mode=request.mode,text=json.dumps(record['report']),seconds=record['seconds'],facts=facts,
                     execution='orchestration locale bornée · prompt V2',orchestration=record)
     result['checks']=assess(result['text'],facts)
@@ -261,10 +309,12 @@ def history():
 
 
 @app.get('/healthz')
+@app.get('/health')
 def healthz():
-    return {'status':'alive','service':'fraudlab','version':'0.2'}
+    return {'status':'alive','service':'fraudlab','version':VERSION}
 
 @app.get('/readyz')
+@app.get('/ready')
 def readyz():
     ready=not RECOVERING and all(role in WORKERS and WORKERS[role].alive() for role in ['writer','verifier'])
     models=json.loads((ROOT/'configs/llm_models.json').read_text())
@@ -283,24 +333,57 @@ class ServiceGeneration(BaseModel):
     strategy: Literal['mono_a','mono_b','routing','cascade']='mono_b'
 
 @app.post('/v1/generate')
-def service_generate(request: ServiceGeneration):
+def service_generate(request: ServiceGeneration, http_request: Request):
+    """Point d'entrée métier instrumenté : trace corrélée, cache exact optionnel, admission bornée."""
+    request_id = getattr(http_request.state, 'request_id', str(uuid.uuid4()))
+    facts = request.model_dump(exclude={'strategy'})
+    versions = {'models': model_versions(), 'prompt_sha256': PROMPT_SHA, 'policy': asdict(Policy()), 'service': VERSION}
+    key = CACHE.key(facts, request.strategy, versions)
+    start = time.perf_counter()
+
+    def log(http_status, outcome, record=None, cache='off', error=None):
+        cpu, rss = saturation()
+        traces = (record or {}).get('traces', [])
+        OPS.record(request_id=request_id, trace_id=(record or {}).get('trace_id'), endpoint='/v1/generate',
+                   strategy=request.strategy, http_status=http_status, outcome=outcome,
+                   contract_pass=bool((record or {}).get('contract_pass', False)) and http_status == 200,
+                   seconds=time.perf_counter() - start, calls=(record or {}).get('calls', 0) if cache != 'hit' else 0,
+                   fallback=len(traces) > 1, input_tokens=(record or {}).get('input_tokens', 0) if cache != 'hit' else 0,
+                   output_tokens=(record or {}).get('output_tokens', 0) if cache != 'hit' else 0,
+                   models=[t.get('model_id') for t in traces] if cache != 'hit' else [],
+                   prompt_sha256=PROMPT_SHA, config_version=OPS_CONFIG['version'], cache=cache, error=error,
+                   cpu_percent=cpu, rss_mb=rss)
+
+    cached = CACHE.get(key)
+    if cached is not None:
+        # Réponse déjà validée par le contrat strict ; aucune inférence, donc pas d'attente du verrou.
+        result = {**cached, 'cache': 'hit', 'request_id': request_id, 'served_seconds': time.perf_counter() - start}
+        log(200, 'success', cached, cache='hit')
+        return result
+    cache_state = 'miss' if CACHE.enabled else 'off'
     # Un seul traitement à la fois ; rejet plutôt que file d'attente non bornée.
     if not SERVICE_LOCK.acquire(blocking=False):
-        raise HTTPException(429,'Capacité locale occupée ; aucun retry automatique.')
+        log(429, 'rejected_capacity', cache=cache_state, error='capacity_busy')
+        raise HTTPException(429, 'Capacité locale occupée ; aucun retry automatique.')
     try:
-        if not all(role in WORKERS and WORKERS[role].alive() for role in ['writer','verifier']):
-            raise HTTPException(503,'Backend de modèles indisponible ; aucun transfert externe.')
-        facts=request.model_dump(exclude={'strategy'})
-        case={'id':'SERVICE','category':'usual','facts':facts,'expected':expected_report(facts)}
-        record=Orchestrator(WORKERS).run(case,request.strategy)
+        if not all(role in WORKERS and WORKERS[role].alive() for role in ['writer', 'verifier']):
+            log(503, 'unavailable', cache=cache_state, error='backend_unavailable')
+            raise HTTPException(503, 'Backend de modèles indisponible ; aucun transfert externe.')
+        case = {'id': 'SERVICE', 'category': 'usual', 'facts': facts, 'expected': expected_report(facts)}
+        record = Orchestrator(WORKERS).run(case, request.strategy)
         # Journal minimal : aucune entrée, sortie libre, référence ou identifiant personnel.
-        persist('service_generation',dict(trace_id=record['trace_id'],strategy=request.strategy,status=record['status'],
-                calls=record['calls'],seconds=record['seconds'],contract_pass=record['contract_pass']))
-        if record['status']=='failed':
-            code=504 if record['reason'] in {'timeout','request_timeout'} else 502
-            return JSONResponse({'trace_id':record['trace_id'],'status':record['status'],'reason':record['reason'],
-                'contract_pass':False,'report':record['report']},status_code=code)
-        return record
+        persist('service_generation', dict(trace_id=record['trace_id'], request_id=request_id, strategy=request.strategy,
+                status=record['status'], calls=record['calls'], seconds=record['seconds'], contract_pass=record['contract_pass'],
+                cache=cache_state))
+        if record['status'] == 'failed':
+            code = 504 if record['reason'] in {'timeout', 'request_timeout'} else 502
+            log(code, 'failed', record, cache=cache_state, error=record['reason'])
+            return JSONResponse({'trace_id': record['trace_id'], 'request_id': request_id, 'status': record['status'],
+                'reason': record['reason'], 'contract_pass': False, 'report': record['report']}, status_code=code)
+        if record['contract_pass']:
+            CACHE.put(key, record)
+        log(200, 'success' if record['contract_pass'] else 'invalid_contract', record, cache=cache_state)
+        return {**record, 'cache': cache_state, 'request_id': request_id}
     finally:
         SERVICE_LOCK.release()
 
@@ -343,6 +426,9 @@ RESOURCES = {
     'matrix': ('docs/30_matrice_TP_projet_final.md', 'Tableau de suivi TP et projet'),
     'review': ('deliverables/Relecture_LLM.html', 'Atelier de relecture humaine'),
     'm01': ('deliverables/TPM01_Comparaison_FraudLab.pdf', 'Comparaison M01'),
+    'final_report': ('deliverables/Rapport_final_FraudLab.pdf', 'Rapport final'),
+    'one_pager': ('deliverables/One_pager_FraudLab.pdf', 'Fiche de synthèse une page'),
+    'industrialisation': ('docs/industrialisation.md', 'TP09 : industrialisation, monitoring, readiness'),
 }
 
 @app.get('/api/resources/{resource_id}')
@@ -372,3 +458,39 @@ def policy_status():
         serving_ready=live['serving_ready'],cost_budget_eur_prospective=.35,cost_budget_status='objectif prospectif, coût complet réel ND, pas quota monétaire mesuré',
         operator='personne lançant la démonstration ; désignation nominative à décider',alert_channel='écran local et runbook ; aucun envoi externe',
         stops='429 si capacité occupée ; refus avant dépassement du budget tokens/appels ; worker interrompu à timeout')
+
+
+# ---------- TP09 : observabilité ----------
+@app.get('/ops')
+def ops_dashboard():
+    return FileResponse(ROOT / 'app/ops.html')
+
+@app.get('/api/ops/metrics')
+def ops_metrics(window: int = 50):
+    window = max(1, min(window, 1000))
+    return dict(**OPS.metrics(window), cache=CACHE.stats(), service_version=VERSION, config_version=OPS_CONFIG['version'],
+                ready=not RECOVERING and all(role in WORKERS and WORKERS[role].alive() for role in ['writer','verifier']),
+                generated_utc=datetime.now(timezone.utc).isoformat())
+
+@app.get('/api/ops/traces')
+def ops_traces(limit: int = 20):
+    return OPS.recent_traces(max(1, min(limit, 200)))
+
+@app.get('/api/ops/alerts')
+def ops_alerts(limit: int = 50):
+    return dict(states=OPS.alert_states(), history=OPS.alert_history(max(1, min(limit, 500))))
+
+@app.get('/api/ops/config')
+def ops_config():
+    return dict(slos=OPS_CONFIG['slos'], green=OPS_CONFIG['green'], cache=CACHE.stats(), version=OPS_CONFIG['version'])
+
+@app.post('/api/ops/cache/clear')
+def ops_cache_clear():
+    CACHE.clear()
+    return CACHE.stats()
+
+@app.get('/api/ops/quality')
+def ops_quality():
+    # Évaluation hors ligne datée (campagne TP09) ; vide tant qu'elle n'a pas été exécutée.
+    path = ROOT / 'experiments/tp09/quality_dashboard.json'
+    return json.loads(path.read_text()) if path.exists() else {}
