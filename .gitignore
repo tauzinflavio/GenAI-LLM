@@ -18,3 +18,5 @@ data/backups/
 evidence/*server.log
 
 data/local_preparation.json
+
+logs/
