@@ -1,7 +1,7 @@
 # FraudLab — rapport final de projet
 
 ECE Paris · MSc2 Artificial Intelligence · 2026–2027 · modules **Generative AI and Diffusion Models** (J1) et **Multi-LLM Architectures and Eco-Responsible AI** (J2).
-Groupe : Ahmed NOM, Meriem NOM, Flavio TAUZIN (noms et contributions à valider, voir §11). Version : `v1.1-rc1`, 17 décembre 2026.
+Groupe : Ahmed FILALI, Meriem SABRI, Flavio TAUZIN (répartition des contributions à confirmer, voir §11). Version : `v1.1-rc1`, 17 décembre 2026.
 Convention de preuve : chaque valeur est **mesurée**, **calculée**, **estimée** ou **ND** (non disponible). Le scénario métier et le ROI sont des hypothèses pédagogiques autorisées ; aucun chiffre bancaire réel n'est revendiqué.
 
 ## 1. Problématique, cible et hypothèses
@@ -113,8 +113,8 @@ J1 : la diffusion tabulaire fonctionne (échantillons valides, diversifiés, san
 
 | Membre | Contribution proposée | Preuves |
 |---|---|---|
-| Ahmed NOM | J1 : préparation des données, DDPM, baselines, test final, notebooks TP01/TP02 | `src/run_experiment.py`, `experiments/v1`, `experiments/final_test`, `notebooks/` |
-| Meriem NOM | J2 : orchestration Multi-LLM, benchmarks TP04/M01, FinOps et Green AI | `src/orchestrator.py`, `experiments/results/tp04*`, `experiments/m01`, `docs/06_tp05_*` |
+| Ahmed FILALI | J1 : préparation des données, DDPM, baselines, test final, notebooks TP01/TP02 | `src/run_experiment.py`, `experiments/v1`, `experiments/final_test`, `notebooks/` |
+| Meriem SABRI | J2 : orchestration Multi-LLM, benchmarks TP04/M01, FinOps et Green AI | `src/orchestrator.py`, `experiments/results/tp04*`, `experiments/m01`, `docs/06_tp05_*` |
 | Flavio TAUZIN | Application/API, déploiement TP08, industrialisation TP09 (CI, monitoring, SLO, cache, rollback), intégration du dépôt | `src/app.py`, `src/ops.py`, `app/`, `.github/workflows/ci.yml`, `docs/industrialisation.md` |
 
 Références : Ho, Jain, Abbeel, *Denoising Diffusion Probabilistic Models*, NeurIPS 2020 ; Kotelnikov et al., *TabDDPM*, ICML 2023 ; OpenML 1597 ; RTE, Bilan électrique 2025 (émissions) ; supports ECE (syllabi, TP04–TP09).

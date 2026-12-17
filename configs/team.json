@@ -2,12 +2,12 @@
   "members": [
     {
       "first_name": "Ahmed",
-      "last_name": "À COMPLÉTER",
+      "last_name": "FILALI",
       "role_proposed": "J1 : données, DDPM, baselines, test final, notebooks TP01/TP02"
     },
     {
       "first_name": "Meriem",
-      "last_name": "À COMPLÉTER",
+      "last_name": "SABRI",
       "role_proposed": "J2 : orchestration Multi-LLM, benchmarks TP04/M01, FinOps et Green AI"
     },
     {
@@ -18,6 +18,6 @@
   ],
   "primary_contact": "Flavio TAUZIN (dépôt GitHub)",
   "technical_operator": "Flavio TAUZIN (proposition)",
-  "contributions": "Répartition proposée le 17 décembre 2026, à confirmer ou corriger par Ahmed, Meriem et Flavio avant l'envoi",
+  "contributions": "Noms confirmés le 17 décembre 2026 ; répartition des tâches proposée d'après les fichiers du dépôt, à confirmer par Ahmed, Meriem et Flavio",
   "decision_status": "proposition à valider"
 }
