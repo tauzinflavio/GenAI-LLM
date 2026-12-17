@@ -3,6 +3,7 @@ import hashlib
 from pathlib import Path
 
 EVALUATED_FILES = ('src/orchestrator.py', 'src/local_llm.py',
+                   'src/model_roles.py',
                    'src/app.py', 'src/ops.py', 'scripts/tp09_campaign.py',
                    'configs/llm_models.json', 'configs/prompts/report_v2.txt',
                    'configs/inference_runtime.json',

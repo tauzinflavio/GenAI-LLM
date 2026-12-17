@@ -7,6 +7,7 @@ PORT=${PORT:-8792}
 echo "== compilation";        $PY -m compileall -q src scripts tests tools
 echo "== tests ops";          $PY tests/check_ops.py | grep -v '^\[ALERTE'
 echo "== reprise API";         $PY tests/check_recovery.py
+echo "== profils mémoire";     $PY tests/check_model_roles.py
 echo "== orchestration";      $PY tests/check_orchestrator.py
 echo "== provenance évaluation"; $PY tests/check_evaluation_versions.py
 echo "== versions + gate";    $PY tests/check_versions.py

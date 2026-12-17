@@ -160,29 +160,29 @@ def write(name, obj):
 
 # ---------------------------------------------------------------- qualité
 def phase_quality():
+    from model_roles import activate_roles
     from orchestrator import ModelWorker, Orchestrator
     from ops import ResponseCache
     import torch
     torch.set_num_threads(4)
     cases = [json.loads(l) for l in (ROOT / 'experiments/test_cases_tp04.jsonl').read_text().splitlines()]
     workers = {r: ModelWorker(r) for r in ['writer', 'verifier']}
-    for w in workers.values():
-        w.start()
     labels = {'mono_a': 'B0 mono-A SmolLM2', 'mono_b': 'B1 mono-B Qwen', 'routing': 'V2 routing', 'cascade': 'V2 cascade'}
     rows, details = [], []
     try:
         restarts = []
         for strategy, label in labels.items():
+            needed = activate_roles(workers, strategy)
             # Protocole : processus modèles vivants au départ de chaque configuration (comme TP04).
             for role, w in workers.items():
-                if not w.alive():
+                if role in needed and not w.alive():
                     w.start()
                     restarts.append({'before': strategy, 'role': role, 'timestamp_utc': utc()})
             records = []
             for case in cases:
                 # Restore service for the next independent case, without retrying a failed case.
                 for role, w in workers.items():
-                    if not w.alive():
+                    if role in needed and not w.alive():
                         w.start()
                         restarts.append({'before': strategy, 'case_id': case['id'], 'role': role, 'timestamp_utc': utc()})
                 records.append(Orchestrator(workers).run(case, strategy))
@@ -202,8 +202,9 @@ def phase_quality():
                          'input_tokens': sum(r['input_tokens'] for r in records),
                          'output_tokens': sum(r['output_tokens'] for r in records)})
         # Non-régression du cache (V2 optimisée = mono_b + cache) : 1er passage froid, 2e passage chaud.
+        needed = activate_roles(workers, 'mono_b')
         for role, w in workers.items():
-            if not w.alive():
+            if role in needed and not w.alive():
                 w.start()
                 restarts.append({'before': 'cache_non_regression', 'role': role, 'timestamp_utc': utc()})
         cache = ResponseCache()

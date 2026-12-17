@@ -24,7 +24,7 @@ class Worker:
         self.ready = True
 
 lock = threading.Lock()
-workers = {'writer': Worker(), 'verifier': Worker(False)}
+workers = {'writer': Worker(False), 'verifier': Worker(False)}
 class Threads:
     @staticmethod
     def Thread(target, **kwargs):
@@ -36,6 +36,7 @@ class Threads:
         return threading.Thread(target=run, **kwargs)
 
 scope = {'threading': Threads, 'WORKERS': workers, 'SERVICE_LOCK': lock, 'RECOVERING': False,
+         'PRODUCTION_ROLES': ('verifier',), 'RECOVERY_ROLES': ('verifier',),
          'persist': lambda kind, payload: events.append(payload), 'ModelWorker': Worker}
 exec(compile(ast.Module(body=functions, type_ignores=[]), '<api recovery>', 'exec'), scope)
 lock.acquire()

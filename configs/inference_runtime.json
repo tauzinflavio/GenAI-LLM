@@ -2,6 +2,7 @@
   "version": "cpu-sdpa-1",
   "attention_implementation": "sdpa",
   "cpu_threads": 4,
+  "preload_strategy": "mono_b",
   "max_new_tokens": 100,
   "dtype": "float32",
   "device": "cpu",

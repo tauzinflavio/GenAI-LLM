@@ -21,6 +21,7 @@ jobs:
         run: |
           python tests/check_ops.py
           python tests/check_recovery.py
+          python tests/check_model_roles.py
       - name: Tests d'orchestration Multi-LLM (doubles, timeouts, budgets, fallback, injection)
         run: python tests/check_orchestrator.py
       - name: Non-régression versions + quality gate + secrets

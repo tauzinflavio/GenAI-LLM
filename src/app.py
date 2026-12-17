@@ -24,12 +24,15 @@ from benchmark_llm import assess
 from run_experiment import NoisePredictor, sample_diffusion
 from orchestrator import ModelWorker, Orchestrator, expected_report, Policy, PROMPT
 from ops import Ops, ResponseCache, load_config
+from model_roles import required_roles, activate_roles
 import psutil
 from dataclasses import asdict
 
 ROOT = Path(__file__).resolve().parents[1]
 DB = Path(os.environ.get('FRAUDLAB_DB', ROOT / 'data/local_app.sqlite'))
 WORKERS = {}
+PRODUCTION_ROLES = required_roles(json.loads((ROOT / 'configs/inference_runtime.json').read_text())['preload_strategy'])
+RECOVERY_ROLES = PRODUCTION_ROLES
 RECOVERING = False
 SERVICE_LOCK = threading.Lock()
 
@@ -37,7 +40,7 @@ SERVICE_LOCK = threading.Lock()
 async def lifespan(app):
     # Backend chargé avant disponibilité du service. Aucun téléchargement au démarrage.
     if os.environ.get('FRAUDLAB_SERVING', '0') == '1':
-        for role in ['writer','verifier']:
+        for role in PRODUCTION_ROLES:
             worker=ModelWorker(role)
             try:
                 worker.start()
@@ -256,12 +259,13 @@ def analyze(request: Analysis, http_request: Request):
             log(429,'rejected_capacity',error='capacity_busy')
             raise HTTPException(429,'Une analyse est en cours. Réessayer après sa fin.')
         try:
-            if not all(role in WORKERS and WORKERS[role].alive() for role in ['writer','verifier']):
+            roles = activate_roles(WORKERS, request.mode)
+            if not all(role in WORKERS and WORKERS[role].alive() for role in roles):
                 log(503,'unavailable',error='backend_unavailable')
                 raise HTTPException(503,'Les modèles sont indisponibles. Relancer le service local.')
             record=Orchestrator(WORKERS).run(case,request.mode)
         finally:
-            finish_inference()
+            finish_inference(required_roles(request.mode))
         log(200 if record['status']!='failed' else 502,'success' if record['contract_pass'] else ('failed' if record['status']=='failed' else 'invalid_contract'),record,
             error=None if record['contract_pass'] else record.get('reason'))
         result=dict(mode=request.mode,text=json.dumps(record['report']),seconds=record['seconds'],facts=facts,
@@ -316,9 +320,10 @@ def healthz():
 @app.get('/readyz')
 @app.get('/ready')
 def readyz():
-    ready=not RECOVERING and all(role in WORKERS and WORKERS[role].alive() for role in ['writer','verifier'])
+    ready=not RECOVERING and all(role in WORKERS and WORKERS[role].alive() for role in PRODUCTION_ROLES)
     models=json.loads((ROOT/'configs/llm_models.json').read_text())
     result={'service_pid':os.getpid(),'status':'ready' if ready else 'not_ready','backend':'local_transformers_processes',
+            'ready_for':list(PRODUCTION_ROLES), 'loading_strategy_requires_retry': True,
             'models':[{ 'role':role,'model_id':models[role]['model_id'],'revision':models[role]['revision'],
                        'alive':bool(role in WORKERS and WORKERS[role].alive()),
                        'pid':WORKERS[role].process.pid if role in WORKERS and WORKERS[role].process else None}
@@ -367,7 +372,8 @@ def service_generate(request: ServiceGeneration, http_request: Request):
         log(429, 'rejected_capacity', cache=cache_state, error='capacity_busy')
         raise HTTPException(429, 'Capacité locale occupée ; aucun retry automatique.')
     try:
-        if not all(role in WORKERS and WORKERS[role].alive() for role in ['writer', 'verifier']):
+        roles = activate_roles(WORKERS, request.strategy)
+        if not all(role in WORKERS and WORKERS[role].alive() for role in roles):
             log(503, 'unavailable', cache=cache_state, error='backend_unavailable')
             raise HTTPException(503, 'Backend de modèles indisponible ; aucun transfert externe.')
         case = {'id': 'SERVICE', 'category': 'usual', 'facts': facts, 'expected': expected_report(facts)}
@@ -386,16 +392,18 @@ def service_generate(request: ServiceGeneration, http_request: Request):
         log(200, 'success' if record['contract_pass'] else 'invalid_contract', record, cache=cache_state)
         return {**record, 'cache': cache_state, 'request_id': request_id}
     finally:
-        finish_inference()
+        finish_inference(required_roles(request.strategy))
 
 
-def finish_inference():
+def finish_inference(roles=None):
     """Hand the admission lock to one recovery task; never retry the failed request."""
-    global RECOVERING
-    if all(role in WORKERS and WORKERS[role].alive() for role in ['writer', 'verifier']):
+    global RECOVERING, RECOVERY_ROLES
+    roles = tuple(roles or PRODUCTION_ROLES)
+    if all(role in WORKERS and WORKERS[role].alive() for role in roles):
         SERVICE_LOCK.release()
         return
     RECOVERING = True
+    RECOVERY_ROLES = roles
     try:
         threading.Thread(target=restart_failed_workers, daemon=True, name='fraudlab-recovery').start()
     except RuntimeError:
@@ -407,7 +415,7 @@ def finish_inference():
 def restart_failed_workers():
     global RECOVERING
     try:
-        for role in ['writer','verifier']:
+        for role in RECOVERY_ROLES:
             if role not in WORKERS or not WORKERS[role].alive():
                 worker=WORKERS.get(role) or ModelWorker(role)
                 WORKERS[role]=worker
@@ -421,10 +429,11 @@ def restart_failed_workers():
 
 @app.post('/api/recover')
 def recover(background_tasks: BackgroundTasks):
-    global RECOVERING
+    global RECOVERING, RECOVERY_ROLES
     if not SERVICE_LOCK.acquire(blocking=False):
         raise HTTPException(429,'Une opération est en cours. Réessayer après sa fin.')
     RECOVERING=True
+    RECOVERY_ROLES=PRODUCTION_ROLES
     background_tasks.add_task(restart_failed_workers)
     return JSONResponse({'status':'restarting','note':'Chargement local ; aucune requête précédente rejouée.'},status_code=202)
 

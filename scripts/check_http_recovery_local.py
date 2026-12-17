@@ -75,6 +75,7 @@ async def check():
     success, body = await call('/v1/generate', payload)
     assert (failed, recovering, ready, success) == (504, 503, 200, 200)
     assert body['contract_pass']
+    assert not app.WORKERS['writer'].alive(), 'unused model must remain unloaded'
     result = {'transport': 'ASGI in-process, no network socket', 'model_double': True, 'failed_http': failed, 'recovering_ready_http': recovering,
               'recovered_ready_http': ready, 'next_request_http': success, 'contract_pass': body['contract_pass']}
     (ROOT / 'evidence/http_recovery_recheck.json').write_text(json.dumps(result, indent=2))
