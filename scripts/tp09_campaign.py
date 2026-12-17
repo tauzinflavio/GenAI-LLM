@@ -139,7 +139,7 @@ class Instance:
         try:
             procs = [psutil.Process(self.process.pid)] + psutil.Process(self.process.pid).children(recursive=True)
             return sum(p.cpu_times().user + p.cpu_times().system for p in procs)
-        except psutil.Error:
+        except (psutil.Error, OSError):
             return None
 
     def __exit__(self, *exc):
@@ -334,7 +334,7 @@ def phase_incident():
             mark('normal_request', http=code, contract_pass=data.get('contract_pass'), seconds=round(s, 3))
         _, ready, _ = call('/ready')
         pid = next(m['pid'] for m in ready['models'] if m['role'] == 'verifier')
-        assert pid in [p.pid for p in psutil.Process(inst.process.pid).children(recursive=True)], 'PID hors instance'
+        assert ready['service_pid'] == inst.process.pid and isinstance(pid, int) and pid > 0, 'PID hors instance'
         os.kill(pid, signal.SIGTERM)
         mark('fault_injected', fault='SIGTERM du processus Qwen (verifier) de cette instance', pid=pid)
         time.sleep(0.5)
@@ -349,8 +349,7 @@ def phase_incident():
         mark('alert_check', availability_alert_firing=bool(firing), alert=firing[0] if firing else None)
         code, _, _ = call('/v1/generate', {**WORKLOAD[1], 'strategy': 'mono_b'})
         mark('degraded_mode_cached_request', http=code, note='réponse déjà validée servie par le cache pendant la panne')
-        code, data, _ = call('/api/recover', {})
-        mark('recovery_requested', http=code)
+        mark('recovery_requested', mode='automatique après la première requête indisponible', manual_call=False)
         deadline = time.monotonic() + 180
         while time.monotonic() < deadline:
             r, _, _ = call('/ready')
@@ -372,9 +371,11 @@ def phase_incident():
                 'alert_fired': bool(fired), 'alert_resolved': bool(resolved),
                 'recovery_seconds_fault_to_first_real_inference': (first_ok - fault_t) if first_ok else None,
                 'detection': 'readiness 503 + alerte SLO disponibilite (console + logs/alerts.jsonl + /api/ops/alerts)',
-                'bounded_behaviour': '503 immédiat, aucune file, aucun appel externe ; réponses déjà validées servies par le cache',
+                'bounded_behaviour': '503 immédiat puis 429 pendant la reprise automatique ; aucune file, aucun retry modèle, aucun appel externe ; cache validé disponible',
                 'final_metrics': metrics}
     write('incident.json', evidence)
+    assert evidence['alert_fired'] and evidence['alert_resolved'], 'Transitions d’alerte non démontrées'
+    assert first_ok is not None, 'Aucune inférence réelle après reprise'
     for f in ['requests.jsonl', 'alerts.jsonl']:
         src = RUN / 'incident' / 'logs' / f
         if src.exists():

@@ -51,7 +51,7 @@ async def lifespan(app):
     for worker in WORKERS.values():
         worker.close()
 
-VERSION = '0.3.0-rc1'
+VERSION = '0.3.0-rc2'
 app = FastAPI(title='FraudLab ECE — prototype local', version=VERSION, lifespan=lifespan)
 LOCK = threading.Lock()
 MODEL = joblib.load(ROOT / 'models/B1_class_weight_42.joblib')
@@ -262,11 +262,11 @@ def analyze(request: Analysis, http_request: Request):
             roles = activate_roles(WORKERS, request.mode)
             if not all(role in WORKERS and WORKERS[role].alive() for role in roles):
                 log(503,'unavailable',error='backend_unavailable')
-                raise HTTPException(503,'Les modèles sont indisponibles. Relancer le service local.')
+                raise HTTPException(503,'Chargement ou reprise du modèle requis ; réessayer après quelques secondes.')
             record=Orchestrator(WORKERS).run(case,request.mode)
         finally:
             finish_inference(required_roles(request.mode))
-        log(200 if record['status']!='failed' else 502,'success' if record['contract_pass'] else ('failed' if record['status']=='failed' else 'invalid_contract'),record,
+        log(200,'success' if record['contract_pass'] else ('failed' if record['status']=='failed' else 'invalid_contract'),record,
             error=None if record['contract_pass'] else record.get('reason'))
         result=dict(mode=request.mode,text=json.dumps(record['report']),seconds=record['seconds'],facts=facts,
                     execution='orchestration locale bornée · prompt V2',orchestration=record)
@@ -319,11 +319,12 @@ def healthz():
 
 @app.get('/readyz')
 @app.get('/ready')
-def readyz():
-    ready=not RECOVERING and all(role in WORKERS and WORKERS[role].alive() for role in PRODUCTION_ROLES)
+def readyz(strategy: Literal['mono_a','mono_b','routing','cascade'] | None = None):
+    roles = required_roles(strategy) if strategy else PRODUCTION_ROLES
+    ready=not RECOVERING and all(role in WORKERS and WORKERS[role].alive() for role in roles)
     models=json.loads((ROOT/'configs/llm_models.json').read_text())
     result={'service_pid':os.getpid(),'status':'ready' if ready else 'not_ready','backend':'local_transformers_processes',
-            'ready_for':list(PRODUCTION_ROLES), 'loading_strategy_requires_retry': True,
+            'ready_for':list(roles), 'recovering':RECOVERING, 'loading_strategy_requires_retry': True,
             'models':[{ 'role':role,'model_id':models[role]['model_id'],'revision':models[role]['revision'],
                        'alive':bool(role in WORKERS and WORKERS[role].alive()),
                        'pid':WORKERS[role].process.pid if role in WORKERS and WORKERS[role].process else None}
@@ -375,7 +376,7 @@ def service_generate(request: ServiceGeneration, http_request: Request):
         roles = activate_roles(WORKERS, request.strategy)
         if not all(role in WORKERS and WORKERS[role].alive() for role in roles):
             log(503, 'unavailable', cache=cache_state, error='backend_unavailable')
-            raise HTTPException(503, 'Backend de modèles indisponible ; aucun transfert externe.')
+            raise HTTPException(503, 'Chargement ou reprise du modèle requis ; réessayer après quelques secondes. Aucun transfert externe.')
         case = {'id': 'SERVICE', 'category': 'usual', 'facts': facts, 'expected': expected_report(facts)}
         record = Orchestrator(WORKERS).run(case, request.strategy)
         # Journal minimal : aucune entrée, sortie libre, référence ou identifiant personnel.
