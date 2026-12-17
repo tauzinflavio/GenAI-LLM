@@ -65,7 +65,8 @@ async def call(path, payload=None):
 
 async def check():
     payload = {'amount': 20, 'score': .1, 'needs_review': False, 'strategy': 'mono_b'}
-    failed, _ = await call('/v1/generate', payload)
+    failed, failed_body = await call('/v1/generate', payload)
+    assert failed_body['calls'] == 1 and failed_body['usage_complete'] is False
     recovering, _ = await call('/ready')
     for _ in range(50):
         ready, _ = await call('/ready')

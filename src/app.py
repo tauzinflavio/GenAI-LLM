@@ -387,7 +387,9 @@ def service_generate(request: ServiceGeneration, http_request: Request):
             code = 504 if record['reason'] in {'timeout', 'request_timeout'} else 502
             log(code, 'failed', record, cache=cache_state, error=record['reason'])
             return JSONResponse({'trace_id': record['trace_id'], 'request_id': request_id, 'status': record['status'],
-                'reason': record['reason'], 'contract_pass': False, 'report': record['report']}, status_code=code)
+                'reason': record['reason'], 'contract_pass': False, 'report': record['report'],
+                'calls': record['calls'], 'input_tokens': record['input_tokens'], 'output_tokens': record['output_tokens'],
+                'usage_complete': record.get('usage_complete', False), 'cache': cache_state}, status_code=code)
         if record['contract_pass']:
             CACHE.put(key, record)
         log(200, 'success' if record['contract_pass'] else 'invalid_contract', record, cache=cache_state)
