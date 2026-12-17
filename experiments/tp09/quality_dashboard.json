@@ -1,5 +1,5 @@
 {
-  "note": "Jeu gelé TP04, 10 cas, exécuté le 2026-12-17, commit febc6ec6",
+  "note": "Jeu gelé TP04, 10 cas, exécuté le 2026-12-17, commit 76d7257d",
   "rows": [
     {
       "configuration": "B0 mono-A SmolLM2",
@@ -8,9 +8,9 @@
       "contracts_passed": 5,
       "pass_rate": 0.5,
       "llm_calls": 7,
-      "latency_p50_s": 2.1556824169820175,
-      "latency_p95_s": 9.374693908134933,
-      "total_llm_seconds": 25.747614708845504,
+      "latency_p50_s": 3.15241108299233,
+      "latency_p95_s": 5.308106146077623,
+      "total_llm_seconds": 23.617768874042667,
       "input_tokens": 2694,
       "output_tokens": 298
     },
@@ -21,9 +21,9 @@
       "contracts_passed": 9,
       "pass_rate": 0.9,
       "llm_calls": 7,
-      "latency_p50_s": 3.374261250020936,
-      "latency_p95_s": 9.0845557659748,
-      "total_llm_seconds": 32.92472074786201,
+      "latency_p50_s": 2.842416916973889,
+      "latency_p95_s": 8.340273016900753,
+      "total_llm_seconds": 26.822095751063898,
       "input_tokens": 2493,
       "output_tokens": 169
     },
@@ -31,27 +31,27 @@
       "configuration": "V2 routing",
       "strategy": "routing",
       "cases": 10,
-      "contracts_passed": 6,
-      "pass_rate": 0.6,
+      "contracts_passed": 7,
+      "pass_rate": 0.7,
       "llm_calls": 7,
-      "latency_p50_s": 1.4647318749921396,
-      "latency_p95_s": 16.38677654543425,
-      "total_llm_seconds": 30.908713331911713,
-      "input_tokens": 1100,
-      "output_tokens": 74
+      "latency_p50_s": 3.1943764169700444,
+      "latency_p95_s": 9.714943774859417,
+      "total_llm_seconds": 30.7414006680483,
+      "input_tokens": 2605,
+      "output_tokens": 221
     },
     {
       "configuration": "V2 cascade",
       "strategy": "cascade",
       "cases": 10,
-      "contracts_passed": 9,
-      "pass_rate": 0.9,
-      "llm_calls": 14,
-      "latency_p50_s": 1.7000114580150694,
-      "latency_p95_s": 3.899592658912296,
-      "total_llm_seconds": 15.135016374872066,
-      "input_tokens": 2493,
-      "output_tokens": 169
+      "contracts_passed": 6,
+      "pass_rate": 0.6,
+      "llm_calls": 12,
+      "latency_p50_s": 3.2967659580754116,
+      "latency_p95_s": 20.180985337379376,
+      "total_llm_seconds": 49.07883562310599,
+      "input_tokens": 3044,
+      "output_tokens": 322
     }
   ]
 }
