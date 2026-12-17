@@ -74,6 +74,7 @@ def environment():
         'models': {r: {'model_id': c['model_id'], 'revision': c['revision']} for r, c in config.items()},
         'prompt_sha256': hashlib.sha256((ROOT / 'configs/prompts/report_v2.txt').read_bytes()).hexdigest(),
         'ops_config_sha256': hashlib.sha256((ROOT / 'configs/ops.json').read_bytes()).hexdigest(),
+        'frozen_set_sha256': hashlib.sha256((ROOT / 'experiments/test_cases_tp04.jsonl').read_bytes()).hexdigest(),
         'note': 'Mac partagé : autre instance FraudLab inactive présente sur 8784 ; mesures locales, petit N, P95 indicatif.'}
 
 
@@ -168,7 +169,13 @@ def phase_quality():
     labels = {'mono_a': 'B0 mono-A SmolLM2', 'mono_b': 'B1 mono-B Qwen', 'routing': 'V2 routing', 'cascade': 'V2 cascade'}
     rows, details = [], []
     try:
+        restarts = []
         for strategy, label in labels.items():
+            # Protocole : processus modèles vivants au départ de chaque configuration (comme TP04).
+            for role, w in workers.items():
+                if not w.alive():
+                    w.start()
+                    restarts.append({'before': strategy, 'role': role, 'timestamp_utc': utc()})
             records = [Orchestrator(workers).run(case, strategy) for case in cases]
             for case, r in zip(cases, records):
                 details.append({'configuration': label, 'strategy': strategy, 'case_id': case['id'], 'category': case['category'],
@@ -186,6 +193,10 @@ def phase_quality():
                          'input_tokens': sum(r['input_tokens'] for r in records),
                          'output_tokens': sum(r['output_tokens'] for r in records)})
         # Non-régression du cache (V2 optimisée = mono_b + cache) : 1er passage froid, 2e passage chaud.
+        for role, w in workers.items():
+            if not w.alive():
+                w.start()
+                restarts.append({'before': 'cache_non_regression', 'role': role, 'timestamp_utc': utc()})
         cache = ResponseCache()
         passes = []
         for attempt in (1, 2):
@@ -216,7 +227,8 @@ def phase_quality():
             w.close()
     env = environment()
     write('quality.json', {'environment': env, 'protocol': PROTOCOL, 'summary': rows, 'cases': details,
-                           'cache_non_regression': regression})
+                           'cache_non_regression': regression, 'worker_restarts': restarts,
+                           'previous_run': 'quality_run1_incident.json : timeout writer sans relance, conservé comme incident'})
     write('quality_dashboard.json', {'note': f"Jeu gelé TP04, 10 cas, exécuté le {env['timestamp_utc'][:10]}, commit {env['git_commit'][:8]}",
                                      'rows': [{**r, 'latency_p95_s': r['latency_p95_s']} for r in rows]})
     print(json.dumps(rows, indent=1))
