@@ -74,8 +74,19 @@ with tempfile.TemporaryDirectory() as directory:
     for _ in range(20):
         req(seconds=4.0)
     check('latency alert fires', ops.alert_states()['latence_p95']['state'] == 'firing')
+    failed_rows = [dict(http_status=503, outcome='unavailable', seconds=.01, cost_eur_est=None)] * 20
+    unavailable = {s['name']: s for s in ops.slo_status(failed_rows)}
+    check('no latency without observations', unavailable['latence_p95']['status'] == 'insufficient_data')
+    check('no cost per success without success', unavailable['cout_par_succes']['status'] == 'insufficient_data')
+    mixed = failed_rows[:-1] + [dict(http_status=200, outcome='success', seconds=1, cost_eur_est=0)]
+    check('one success cannot certify p95', next(s for s in ops.slo_status(mixed)
+          if s['name'] == 'latence_p95')['status'] == 'insufficient_data')
+    for _ in range(20):
+        req(503, 'unavailable', calls=0)
+    check('missing observations do not resolve latency alert', ops.alert_states()['latence_p95']['state'] == 'firing')
     lines = (Path(directory) / 'logs/requests.jsonl').read_text().splitlines()
-    check('structured JSONL log', len(lines) == 46 and json.loads(lines[0])['request_id'] == 'r')
+    check('structured JSONL log', len(lines) == 66 and json.loads(lines[0])['request_id'] == 'r')
     check('alerts JSONL', (Path(directory) / 'logs/alerts.jsonl').exists())
 
 print(f'{len(checks)} tests ops réussis')
+

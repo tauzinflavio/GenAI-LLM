@@ -66,12 +66,14 @@ def git_commit():
 
 
 def environment():
+    from evaluation_versions import evaluation_fingerprints
     config = json.loads((ROOT / 'configs/llm_models.json').read_text())
     return {'timestamp_utc': utc(), 'git_commit': git_commit(), 'git_dirty': bool(subprocess.run(
         ['git', 'status', '--porcelain'], cwd=ROOT, capture_output=True, text=True).stdout.strip()),
         'platform': platform.platform(), 'machine': platform.machine(), 'python': platform.python_version(),
         'cpu_count': psutil.cpu_count(), 'memory_total_gb': round(psutil.virtual_memory().total / 1e9, 1),
         'models': {r: {'model_id': c['model_id'], 'revision': c['revision']} for r, c in config.items()},
+        'evaluation_sha256': evaluation_fingerprints(ROOT),
         'prompt_sha256': hashlib.sha256((ROOT / 'configs/prompts/report_v2.txt').read_bytes()).hexdigest(),
         'ops_config_sha256': hashlib.sha256((ROOT / 'configs/ops.json').read_bytes()).hexdigest(),
         'frozen_set_sha256': hashlib.sha256((ROOT / 'experiments/test_cases_tp04.jsonl').read_bytes()).hexdigest(),
@@ -176,7 +178,14 @@ def phase_quality():
                 if not w.alive():
                     w.start()
                     restarts.append({'before': strategy, 'role': role, 'timestamp_utc': utc()})
-            records = [Orchestrator(workers).run(case, strategy) for case in cases]
+            records = []
+            for case in cases:
+                # Restore service for the next independent case, without retrying a failed case.
+                for role, w in workers.items():
+                    if not w.alive():
+                        w.start()
+                        restarts.append({'before': strategy, 'case_id': case['id'], 'role': role, 'timestamp_utc': utc()})
+                records.append(Orchestrator(workers).run(case, strategy))
             for case, r in zip(cases, records):
                 details.append({'configuration': label, 'strategy': strategy, 'case_id': case['id'], 'category': case['category'],
                                 'contract_pass': r['contract_pass'], 'status': r['status'], 'reason': r['reason'],
@@ -380,3 +389,4 @@ if __name__ == '__main__':
         phase_load()
     if phase in ('incident', 'all'):
         phase_incident()
+

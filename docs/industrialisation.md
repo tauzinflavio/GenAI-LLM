@@ -1,5 +1,11 @@
 # TP09 — Industrialisation, monitoring et optimisation de FraudLab
 
+> Correctifs après vérification : voir `docs/correctifs_verification.md` pour les SLO sans données,
+> la provenance du code évalué et la reprise automatique après timeout. Les tableaux de mesures
+> ci-dessous conservent la campagne historique de Claude ; les nouvelles campagnes et l'échec
+> intermédiaire sont archivés séparément dans `experiments/tp09/quality_recheck_timeout.json`,
+> `quality_recovery_pass.json` et `quality.json`.
+
 Version du service : `0.3.0-rc1` (candidate) · version stable : tag `v1.0-stable` · branche `tp09-industrialisation`.
 Campagne de mesures exécutée le 17 décembre 2026 sur Mac Apple M2 / 8 Go, Python 3.14, CPU uniquement.
 Chaque valeur est marquée **mesurée**, **calculée**, **estimée** ou **ND** (non disponible).
@@ -236,3 +242,4 @@ Qualité / non-régression : rapports identiques (9/9) entre passage froid et ch
 ## 11. Preuves
 
 `experiments/tp09/` (quality, load, load_raw, incident, before_after.csv, frozen_set_comparison.csv, journaux JSONL anonymisés des requêtes et alertes), `evidence/rollback.json`, `evidence/ci_local.log`, `evidence/ci_smoke.json`, `evidence/tp09_dashboard.png`, `configs/ops.json`, `.github/workflows/ci.yml`, scripts `scripts/tp09_campaign.py`, `scripts/rollback_test.py`, `scripts/ci_local.sh`, `src/tp09_report.py`. Aucune clé API ni donnée sensible dans Git ou les logs ; les données sont fictives (charge) ou publiques anonymisées (OpenML 1597).
+

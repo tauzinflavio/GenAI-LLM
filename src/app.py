@@ -77,7 +77,7 @@ def saturation():
         rss = sum(p.memory_info().rss for p in processes) / 1e6
         cpu = psutil.cpu_percent(interval=None)
         return cpu, rss
-    except psutil.Error:
+    except (psutil.Error, OSError):
         return None, None
 
 
@@ -261,7 +261,7 @@ def analyze(request: Analysis, http_request: Request):
                 raise HTTPException(503,'Les modèles sont indisponibles. Relancer le service local.')
             record=Orchestrator(WORKERS).run(case,request.mode)
         finally:
-            SERVICE_LOCK.release()
+            finish_inference()
         log(200 if record['status']!='failed' else 502,'success' if record['contract_pass'] else ('failed' if record['status']=='failed' else 'invalid_contract'),record,
             error=None if record['contract_pass'] else record.get('reason'))
         result=dict(mode=request.mode,text=json.dumps(record['report']),seconds=record['seconds'],facts=facts,
@@ -337,7 +337,8 @@ def service_generate(request: ServiceGeneration, http_request: Request):
     """Point d'entrée métier instrumenté : trace corrélée, cache exact optionnel, admission bornée."""
     request_id = getattr(http_request.state, 'request_id', str(uuid.uuid4()))
     facts = request.model_dump(exclude={'strategy'})
-    versions = {'models': model_versions(), 'prompt_sha256': PROMPT_SHA, 'policy': asdict(Policy()), 'service': VERSION}
+    versions = {'models': model_versions(), 'prompt_sha256': PROMPT_SHA, 'policy': asdict(Policy()), 'service': VERSION,
+                'runtime_sha256': hashlib.sha256((ROOT / 'configs/inference_runtime.json').read_bytes()).hexdigest()}
     key = CACHE.key(facts, request.strategy, versions)
     start = time.perf_counter()
 
@@ -385,7 +386,22 @@ def service_generate(request: ServiceGeneration, http_request: Request):
         log(200, 'success' if record['contract_pass'] else 'invalid_contract', record, cache=cache_state)
         return {**record, 'cache': cache_state, 'request_id': request_id}
     finally:
+        finish_inference()
+
+
+def finish_inference():
+    """Hand the admission lock to one recovery task; never retry the failed request."""
+    global RECOVERING
+    if all(role in WORKERS and WORKERS[role].alive() for role in ['writer', 'verifier']):
         SERVICE_LOCK.release()
+        return
+    RECOVERING = True
+    try:
+        threading.Thread(target=restart_failed_workers, daemon=True, name='fraudlab-recovery').start()
+    except RuntimeError:
+        RECOVERING = False
+        SERVICE_LOCK.release()
+        raise
 
 
 def restart_failed_workers():
@@ -494,3 +510,4 @@ def ops_quality():
     # Évaluation hors ligne datée (campagne TP09) ; vide tant qu'elle n'a pas été exécutée.
     path = ROOT / 'experiments/tp09/quality_dashboard.json'
     return json.loads(path.read_text()) if path.exists() else {}
+

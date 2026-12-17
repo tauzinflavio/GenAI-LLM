@@ -6,7 +6,9 @@ PY=${PY:-.venv/bin/python}
 PORT=${PORT:-8792}
 echo "== compilation";        $PY -m compileall -q src scripts tests tools
 echo "== tests ops";          $PY tests/check_ops.py | grep -v '^\[ALERTE'
+echo "== reprise API";         $PY tests/check_recovery.py
 echo "== orchestration";      $PY tests/check_orchestrator.py
+echo "== provenance évaluation"; $PY tests/check_evaluation_versions.py
 echo "== versions + gate";    $PY tests/check_versions.py
 echo "== smoke chaîne";       $PY tests/check_contract_smoke.py
 if ls models/verifier/*.safetensors >/dev/null 2>&1; then
@@ -27,3 +29,4 @@ else
   echo "== modèles absents : smoke HTTP réel ignoré (lancer src/prepare_demo.py)"
 fi
 echo "CI locale : SUCCÈS"
+
