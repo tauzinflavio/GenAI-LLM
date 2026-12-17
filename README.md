@@ -7,13 +7,13 @@ FraudLab aide un analyste fraude à traiter les alertes de transactions par cart
 
 ## Équipe et contributions
 
-| Membre | Volet principal |
+| Membre | Contributions (J1 · J2 · TP09 · livrables) |
 |---|---|
-| Ahmed FILALI | Volet IA générative (J1) : données, modèle de diffusion et évaluation |
-| Meriem SABRI | Volet Multi-LLM et Green AI (J2) : orchestration des modèles, benchmarks, coûts et impact environnemental |
-| Flavio TAUZIN | Application et industrialisation (TP08–TP09) : interface, API, déploiement, monitoring et intégration du dépôt |
+| Ahmed FILALI | J1 : préparation des données et baselines · J2 : jeu d'évaluation gelé et benchmarks · TP09 : tests de charge et panne contrôlée · business case et ROI |
+| Meriem SABRI | J1 : évaluation de la diffusion (fidélité, test final) · J2 : orchestration Multi-LLM (routing, cascade) · TP09 : SLO, alertes, FinOps et Green AI · rapport final |
+| Flavio TAUZIN | J1 : entraînement du DDPM et studio de diffusion · J2 : gardes, contrôle JSON et mini-lab M01 · TP09 : application/API, CI, cache et rollback · intégration du dépôt |
 
-Travail commun aux trois membres : cadrage métier et business case, choix des modèles et de l'architecture, analyse des résultats, rédaction du rapport et de la fiche de synthèse.
+Organisation : les trois membres ont travaillé en parallèle sur J1, J2 et l'industrialisation, chacun prenant une partie de chaque bloc. Cadrage métier, choix des modèles, analyse des résultats et rédaction du rapport et de la fiche de synthèse ont été faits ensemble.
 
 ## Où trouver quoi (pour la correction)
 

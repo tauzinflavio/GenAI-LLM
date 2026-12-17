@@ -2,7 +2,7 @@
 
 **Projet** : FraudLab — génération de fraudes synthétiques et notes d'aide à la revue Multi-LLM · ECE MSc2 IA 2026–2027 · dépôt `github.com/tauzinflavio/GenAI-LLM` (tag `v1.1-rc1`)
 
-**Équipe et rôles** : **Ahmed FILALI** — volet IA générative (J1) : données, diffusion, évaluation · **Meriem SABRI** — volet Multi-LLM et Green AI (J2) : orchestration, benchmarks, coûts et impact · **Flavio TAUZIN** — application et industrialisation (TP08–TP09) : interface, API, déploiement, monitoring. Travail commun : cadrage, choix des modèles, analyse des résultats, rapport.
+**Équipe et rôles** (travail en parallèle sur tous les blocs) : **Ahmed FILALI** — données et baselines (J1), jeu gelé et benchmarks (J2), charge et panne (TP09), business case · **Meriem SABRI** — évaluation de la diffusion (J1), orchestration Multi-LLM (J2), SLO, alertes, FinOps et Green AI (TP09) · **Flavio TAUZIN** — entraînement DDPM (J1), gardes et contrôle JSON (J2), application, CI, cache et rollback (TP09). Cadrage, analyse et rapport faits ensemble.
 
 **Problématique.** Un analyste fraude traite des alertes carte : les fraudes sont rares (473 / 283 726 transactions) et la revue d'une alerte est longue et répétitive. Peut-on (J1) enrichir les fraudes rares par diffusion pour mieux détecter, et (J2) préparer automatiquement une note de revue fiable, sobre et contrôlée, sans faire sortir de données du poste ?
 
