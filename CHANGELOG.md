@@ -1,3 +1,12 @@
+## TP09 — industrialisation, monitoring, optimisation — 17 décembre 2026 (v1.1-rc1)
+- Observabilité : logs structurés JSONL + SQLite par requête IA (request_id/trace_id, modèle, prompt, tokens, coût/énergie estimés, cache, erreurs, CPU/RAM), tableau de bord /ops alimenté par les requêtes réelles.
+- Quatre SLO figés avant les essais (configs/ops.json) et alertes automatiques horodatées ; alertes réellement déclenchées et résolues (latence, succès, disponibilité).
+- Optimisation : cache exact des notes validées ; avant/après sur le même protocole (débit utile +77 %, appels −50 %, énergie/succès −44 % estimée, qualité identique).
+- /health et /ready, .env.example, lanceur lisant .env, base et logs configurables.
+- CI GitHub Actions + quality gate liée aux versions (prompt, modèles, jeu gelé), CI locale avec smoke HTTP réel ; tags v1.0-stable et v1.1-rc1 ; rollback blue/green testé.
+- Campagne TP09 : jeu gelé B0/B1/V2 re-mesuré (1er passage conservé comme incident : timeout worker sans relance), charge c=1/c=5, panne contrôlée avec alerte et reprise.
+- Documentation : docs/industrialisation.md (dimensionnement, architecture, SLO, checklist readiness, runbook, décision), rapport final et one-pager (Markdown + PDF), README restructuré.
+
 ## Finalisation TP et projet — 23 novembre 2026
 - TP01/TP02 complétés et exécutés, sorties/figures et synthèse3pages.
 - Ventilation du scénario financier, AS IS/TO BE, model card et ADR1page.

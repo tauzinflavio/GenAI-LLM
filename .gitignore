@@ -22,3 +22,4 @@ data/local_preparation.json
 logs/
 data/tp09_runs/
 data/rollback_run/
+data/demo_run/

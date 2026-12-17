@@ -426,6 +426,9 @@ RESOURCES = {
     'matrix': ('docs/30_matrice_TP_projet_final.md', 'Tableau de suivi TP et projet'),
     'review': ('deliverables/Relecture_LLM.html', 'Atelier de relecture humaine'),
     'm01': ('deliverables/TPM01_Comparaison_FraudLab.pdf', 'Comparaison M01'),
+    'final_report': ('deliverables/Rapport_final_FraudLab.pdf', 'Rapport final'),
+    'one_pager': ('deliverables/One_pager_FraudLab.pdf', 'Fiche de synthèse une page'),
+    'industrialisation': ('docs/industrialisation.md', 'TP09 : industrialisation, monitoring, readiness'),
 }
 
 @app.get('/api/resources/{resource_id}')

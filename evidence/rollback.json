@@ -1,0 +1,36 @@
+{
+  "timestamp_utc": "2026-12-17T15:26:21.167612+00:00",
+  "strategy": "blue/green local : une version active à la fois sur le même port ; bascule = arrêt candidate + démarrage stable",
+  "stable_ref": "v1.0-stable",
+  "candidate_ref": "tp09-industrialisation",
+  "candidate": {
+    "label": "candidate",
+    "commit": "85fdb1ecbd57e6af749cb93183701aa4925abb86",
+    "health_http": 200,
+    "service_version": "0.3.0-rc1",
+    "ready_http": 200,
+    "time_to_ready_s": 22.52547895803582,
+    "inference_http": 200,
+    "contract_pass": true,
+    "trace_id": "d80cd9a9-da79-410d-b6cc-36ba35f795ad",
+    "inference_seconds": 2.375043291016482,
+    "observability_endpoint": 200
+  },
+  "rollback_to_stable": {
+    "label": "stable",
+    "commit": "cada61a39316b5c86773561d423fa84cf305bb1f",
+    "health_http": 200,
+    "service_version": "0.2",
+    "ready_http": 200,
+    "time_to_ready_s": 19.46185779105872,
+    "inference_http": 200,
+    "contract_pass": true,
+    "trace_id": "4f6718ab-7295-4ffe-9cbb-6fc52d430411",
+    "inference_seconds": 2.0946918750414625,
+    "observability_endpoint": 404
+  },
+  "rollback_seconds_including_model_load": 22.930764792021364,
+  "total_seconds": 49.333398167043924,
+  "rollback_ok": true,
+  "note": "La version stable ne possède pas /api/ops (404 attendu) : retour arrière = perte temporaire du monitoring TP09, service métier conservé."
+}
