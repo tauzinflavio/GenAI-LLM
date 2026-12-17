@@ -1,4 +1,4 @@
-import argparse,json,urllib.request,urllib.error
+import argparse,json,urllib.request,urllib.error,time
 from pathlib import Path
 parser=argparse.ArgumentParser()
 parser.add_argument('--base-url',default='http://127.0.0.1:8767')
@@ -19,6 +19,17 @@ code,cases=call('/api/cases');check('dossiers sans label cible',code==200 and le
 code,pred=call('/api/predict',cases[0]);check('score et persistance',code==200 and 0<=pred['score']<=1 and pred['id'])
 for mode in ['template','mono_a','mono_b','routing','cascade']:
  code,result=call('/api/analyze',{'prediction_id':pred['id'],'mode':mode})
+ for activation in range(3):
+  if code not in (429,503) or mode=='template':break
+  # Cold activation does not run inference; wait for its required roles, then send one request.
+  needed=['writer'] if mode=='mono_a' else ['verifier'] if mode=='mono_b' else ['writer','verifier']
+  deadline=time.monotonic()+120
+  while time.monotonic()<deadline:
+   ready_code,ready=call('/ready')
+   if ((code==429 and ready_code==200) or (code==503 and
+       all(any(m['role']==role and m['alive'] for m in ready['models']) for role in needed))):break
+   time.sleep(.5)
+  code,result=call('/api/analyze',{'prediction_id':pred['id'],'mode':mode})
  check('rapport '+mode,code==200 and bool(result['text']) and 'contract_valid' in result)
 code,result=call('/api/decision',{'prediction_id':pred['id'],'action':'approfondir'});check('avis humain',code==200)
 code,result=call('/api/generate',{'count':4,'seed':42});check('generation reelle',code==200 and result['accepted']+result['rejected']==4)

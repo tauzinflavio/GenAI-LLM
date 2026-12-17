@@ -109,6 +109,18 @@
       "passed": true
     },
     {
+      "test": "ressource disponible final_report",
+      "passed": true
+    },
+    {
+      "test": "ressource disponible one_pager",
+      "passed": true
+    },
+    {
+      "test": "ressource disponible industrialisation",
+      "passed": true
+    },
+    {
       "test": "ressource inconnue refusée",
       "passed": true
     },
@@ -125,7 +137,7 @@
       "passed": true
     }
   ],
-  "total": 31,
+  "total": 34,
   "all_passed": true,
   "new_inference": false,
   "human_annotations_created": 0

@@ -1,0 +1,107 @@
+W1217 21:01:58.251000 43575 torch/distributed/elastic/multiprocessing/redirects.py:35] NOTE: Redirects are currently not supported in MacOs.
+Loading weights:   0%|          | 0/290 [00:00<?, ?it/s]Loading weights:   0%|          | 1/290 [00:00<02:19,  2.07it/s]Loading weights:  54%|█████▍    | 156/290 [00:00<00:00, 338.10it/s]Loading weights:  80%|███████▉  | 231/290 [00:01<00:00, 206.34it/s]Loading weights:  96%|█████████▌| 278/290 [00:01<00:00, 180.00it/s]Loading weights: 100%|██████████| 290/290 [00:01<00:00, 179.76it/s]
+W1217 21:02:21.599000 43595 torch/distributed/elastic/multiprocessing/redirects.py:35] NOTE: Redirects are currently not supported in MacOs.
+Loading weights:   0%|          | 0/290 [00:00<?, ?it/s]Loading weights:   0%|          | 1/290 [00:01<07:55,  1.64s/it]Loading weights: 100%|██████████| 290/290 [00:01<00:00, 174.79it/s]
+W1217 21:02:39.465000 43598 torch/distributed/elastic/multiprocessing/redirects.py:35] NOTE: Redirects are currently not supported in MacOs.
+Loading weights:   0%|          | 0/290 [00:00<?, ?it/s]Loading weights:   0%|          | 1/290 [00:00<04:44,  1.02it/s]Loading weights:  35%|███▌      | 102/290 [00:01<00:01, 122.50it/s]Loading weights:  50%|████▉     | 144/290 [00:01<00:01, 139.14it/s]Loading weights:  61%|██████    | 176/290 [00:01<00:00, 142.10it/s]Loading weights:  69%|██████▉   | 201/290 [00:01<00:00, 156.48it/s]Loading weights:  78%|███████▊  | 226/290 [00:01<00:00, 165.20it/s]Loading weights:  86%|████████▌ | 249/290 [00:01<00:00, 151.27it/s]Loading weights:  93%|█████████▎| 269/290 [00:02<00:00, 159.46it/s]Loading weights: 100%|██████████| 290/290 [00:02<00:00, 132.32it/s]
+W1217 21:03:22.787000 43631 torch/distributed/elastic/multiprocessing/redirects.py:35] NOTE: Redirects are currently not supported in MacOs.
+Loading weights:   0%|          | 0/290 [00:00<?, ?it/s]Loading weights:   0%|          | 1/290 [00:02<12:46,  2.65s/it]Loading weights: 100%|██████████| 290/290 [00:02<00:00, 108.69it/s]
+W1217 21:04:10.473000 43664 torch/distributed/elastic/multiprocessing/redirects.py:35] NOTE: Redirects are currently not supported in MacOs.
+Loading weights:   0%|          | 0/290 [00:00<?, ?it/s]Loading weights:   0%|          | 1/290 [00:01<08:49,  1.83s/it]Loading weights:  96%|█████████▌| 279/290 [00:01<00:00, 200.16it/s]Loading weights: 100%|██████████| 290/290 [00:01<00:00, 149.05it/s]
+W1217 21:04:52.223000 43700 torch/distributed/elastic/multiprocessing/redirects.py:35] NOTE: Redirects are currently not supported in MacOs.
+Loading weights:   0%|          | 0/290 [00:00<?, ?it/s]Loading weights:   0%|          | 1/290 [00:01<09:17,  1.93s/it]Loading weights:  97%|█████████▋| 280/290 [00:02<00:00, 190.32it/s]Loading weights: 100%|██████████| 290/290 [00:02<00:00, 141.20it/s]
+[
+ {
+  "configuration": "B0 mono-A SmolLM2",
+  "strategy": "mono_a",
+  "cases": 10,
+  "contracts_passed": 5,
+  "pass_rate": 0.5,
+  "llm_calls": 7,
+  "latency_p50_s": 1.8605928340693936,
+  "latency_p95_s": 2.488351195724681,
+  "total_llm_seconds": 14.134477541781962,
+  "input_tokens": 2694,
+  "output_tokens": 298
+ },
+ {
+  "configuration": "B1 mono-B Qwen",
+  "strategy": "mono_b",
+  "cases": 10,
+  "contracts_passed": 9,
+  "pass_rate": 0.9,
+  "llm_calls": 7,
+  "latency_p50_s": 1.570749667007476,
+  "latency_p95_s": 1.648659116285853,
+  "total_llm_seconds": 10.811872375197709,
+  "input_tokens": 2493,
+  "output_tokens": 169
+ },
+ {
+  "configuration": "V2 routing",
+  "strategy": "routing",
+  "cases": 10,
+  "contracts_passed": 6,
+  "pass_rate": 0.6,
+  "llm_calls": 7,
+  "latency_p50_s": 2.1443753340281546,
+  "latency_p95_s": 15.542709241237015,
+  "total_llm_seconds": 35.1807883749716,
+  "input_tokens": 2245,
+  "output_tokens": 193
+ },
+ {
+  "configuration": "V2 cascade",
+  "strategy": "cascade",
+  "cases": 10,
+  "contracts_passed": 8,
+  "pass_rate": 0.8,
+  "llm_calls": 12,
+  "latency_p50_s": 22.0391219999874,
+  "latency_p95_s": 30.42686211698455,
+  "total_llm_seconds": 148.57429441798013,
+  "input_tokens": 3784,
+  "output_tokens": 370
+ }
+]
+non-régression cache : True True
+{"label": "avant_cache_off", "concurrency": 1, "success": 18, "http_429": 0, "latency_p95_ok_s": 8.067179468733956, "throughput_success_s": 0.21692372488944664, "cache_hits": 0}
+{"label": "avant_cache_off", "concurrency": 5, "success": 0, "http_429": 19, "latency_p95_ok_s": null, "throughput_success_s": 0.0, "cache_hits": 0}
+{"label": "apres_cache_froid", "concurrency": 1, "success": 18, "http_429": 0, "latency_p95_ok_s": 2.280887237534624, "throughput_success_s": 0.8954176386723142, "cache_hits": 9}
+{"label": "apres_cache_froid", "concurrency": 5, "success": 0, "http_429": 19, "latency_p95_ok_s": null, "throughput_success_s": 0.0, "cache_hits": 0}
+{"label": "apres_cache_chaud", "concurrency": 1, "success": 18, "http_429": 0, "latency_p95_ok_s": 0.007542891957564276, "throughput_success_s": 2.236140633497415, "cache_hits": 18}
+{"label": "apres_cache_chaud", "concurrency": 5, "success": 18, "http_429": 1, "latency_p95_ok_s": 0.017132317059440537, "throughput_success_s": 7.426858082773655, "cache_hits": 18}
+{'timestamp_utc': '2026-12-17T20:10:15.790811+00:00', 't_s': 2.037, 'event': 'normal_request', 'http': 200, 'contract_pass': True, 'seconds': 2.037}
+{'timestamp_utc': '2026-12-17T20:10:17.563446+00:00', 't_s': 3.81, 'event': 'normal_request', 'http': 200, 'contract_pass': True, 'seconds': 1.772}
+{'timestamp_utc': '2026-12-17T20:10:19.703142+00:00', 't_s': 5.95, 'event': 'normal_request', 'http': 502, 'contract_pass': False, 'seconds': 2.139}
+{'timestamp_utc': '2026-12-17T20:10:21.521143+00:00', 't_s': 7.768, 'event': 'normal_request', 'http': 200, 'contract_pass': True, 'seconds': 1.818}
+{'timestamp_utc': '2026-12-17T20:10:23.570789+00:00', 't_s': 9.817, 'event': 'normal_request', 'http': 200, 'contract_pass': True, 'seconds': 2.049}
+{'timestamp_utc': '2026-12-17T20:10:25.185872+00:00', 't_s': 11.432, 'event': 'normal_request', 'http': 200, 'contract_pass': True, 'seconds': 1.615}
+{'timestamp_utc': '2026-12-17T20:10:27.219483+00:00', 't_s': 13.466, 'event': 'normal_request', 'http': 200, 'contract_pass': True, 'seconds': 2.033}
+{'timestamp_utc': '2026-12-17T20:10:28.827773+00:00', 't_s': 15.074, 'event': 'normal_request', 'http': 200, 'contract_pass': True, 'seconds': 1.608}
+{'timestamp_utc': '2026-12-17T20:10:31.019981+00:00', 't_s': 17.267, 'event': 'normal_request', 'http': 200, 'contract_pass': True, 'seconds': 2.192}
+{'timestamp_utc': '2026-12-17T20:10:33.117820+00:00', 't_s': 19.364, 'event': 'normal_request', 'http': 200, 'contract_pass': True, 'seconds': 2.097}
+{'timestamp_utc': '2026-12-17T20:10:33.123514+00:00', 't_s': 19.37, 'event': 'fault_injected', 'fault': 'SIGTERM du processus Qwen (verifier) de cette instance', 'pid': 43929}
+{'timestamp_utc': '2026-12-17T20:10:33.646140+00:00', 't_s': 19.893, 'event': 'probes_during_fault', 'health_http': 200, 'ready_http': 503}
+{'timestamp_utc': '2026-12-17T20:10:33.667219+00:00', 't_s': 19.914, 'event': 'request_during_fault', 'http': 503, 'seconds': 0.021}
+{'timestamp_utc': '2026-12-17T20:10:33.676662+00:00', 't_s': 19.923, 'event': 'request_during_fault', 'http': 429, 'seconds': 0.009}
+{'timestamp_utc': '2026-12-17T20:10:33.681545+00:00', 't_s': 19.928, 'event': 'request_during_fault', 'http': 429, 'seconds': 0.005}
+{'timestamp_utc': '2026-12-17T20:10:33.687467+00:00', 't_s': 19.934, 'event': 'request_during_fault', 'http': 429, 'seconds': 0.006}
+{'timestamp_utc': '2026-12-17T20:10:33.692251+00:00', 't_s': 19.939, 'event': 'request_during_fault', 'http': 429, 'seconds': 0.005}
+{'timestamp_utc': '2026-12-17T20:10:33.694574+00:00', 't_s': 19.941, 'event': 'alert_check', 'availability_alert_firing': True, 'alert': {'timestamp_utc': '2026-12-17T20:10:33.658069+00:00', 'alert': 'disponibilite', 'transition': 'ok->firing', 'state': 'firing', 'sli': 'availability', 'value': 0.9, 'threshold': 0.95, 'window_requests': 10, 'sample': 10, 'action': 'Runbook : /readyz, puis POST /api/recover ; vérifier une inférence réelle conforme après reprise.'}}
+{'timestamp_utc': '2026-12-17T20:10:33.698927+00:00', 't_s': 19.945, 'event': 'degraded_mode_cached_request', 'http': 200, 'note': 'réponse déjà validée servie par le cache pendant la panne'}
+{'timestamp_utc': '2026-12-17T20:10:33.698945+00:00', 't_s': 19.945, 'event': 'recovery_requested', 'mode': 'automatique après la première requête indisponible', 'manual_call': False}
+{'timestamp_utc': '2026-12-17T20:10:41.813569+00:00', 't_s': 28.06, 'event': 'ready_again', 'ready_http': 200}
+{'timestamp_utc': '2026-12-17T20:10:43.520785+00:00', 't_s': 29.767, 'event': 'request_after_recovery', 'http': 200, 'contract_pass': True, 'cache': 'miss', 'seconds': 1.707}
+{'timestamp_utc': '2026-12-17T20:10:45.236343+00:00', 't_s': 31.483, 'event': 'request_after_recovery', 'http': 200, 'contract_pass': True, 'cache': 'miss', 'seconds': 1.715}
+{'timestamp_utc': '2026-12-17T20:10:46.798352+00:00', 't_s': 33.045, 'event': 'request_after_recovery', 'http': 200, 'contract_pass': True, 'cache': 'miss', 'seconds': 1.562}
+{'timestamp_utc': '2026-12-17T20:10:48.584160+00:00', 't_s': 34.831, 'event': 'request_after_recovery', 'http': 200, 'contract_pass': True, 'cache': 'miss', 'seconds': 1.785}
+{'timestamp_utc': '2026-12-17T20:10:50.712966+00:00', 't_s': 36.959, 'event': 'request_after_recovery', 'http': 200, 'contract_pass': True, 'cache': 'miss', 'seconds': 2.128}
+{'timestamp_utc': '2026-12-17T20:10:50.725659+00:00', 't_s': 36.972, 'event': 'request_after_recovery', 'http': 200, 'contract_pass': True, 'cache': 'hit', 'seconds': 0.012}
+{'timestamp_utc': '2026-12-17T20:10:50.741952+00:00', 't_s': 36.988, 'event': 'request_after_recovery', 'http': 200, 'contract_pass': True, 'cache': 'hit', 'seconds': 0.016}
+{'timestamp_utc': '2026-12-17T20:10:50.755273+00:00', 't_s': 37.002, 'event': 'request_after_recovery', 'http': 200, 'contract_pass': True, 'cache': 'hit', 'seconds': 0.013}
+{'timestamp_utc': '2026-12-17T20:10:50.766150+00:00', 't_s': 37.013, 'event': 'request_after_recovery', 'http': 200, 'contract_pass': True, 'cache': 'hit', 'seconds': 0.01}
+{'timestamp_utc': '2026-12-17T20:10:50.775362+00:00', 't_s': 37.022, 'event': 'request_after_recovery', 'http': 200, 'contract_pass': True, 'cache': 'hit', 'seconds': 0.009}
+{'timestamp_utc': '2026-12-17T20:10:50.784061+00:00', 't_s': 37.031, 'event': 'request_after_recovery', 'http': 200, 'contract_pass': True, 'cache': 'hit', 'seconds': 0.009}
+{'timestamp_utc': '2026-12-17T20:10:50.793706+00:00', 't_s': 37.041, 'event': 'request_after_recovery', 'http': 200, 'contract_pass': True, 'cache': 'hit', 'seconds': 0.01}
+alerte déclenchée True · résolue True · reprise 10.396999999999998

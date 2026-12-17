@@ -1,0 +1,57 @@
+{
+  "note": "Jeu gelé TP04, 10 cas, exécuté le 2026-12-17, commit ",
+  "rows": [
+    {
+      "configuration": "B0 mono-A SmolLM2",
+      "strategy": "mono_a",
+      "cases": 10,
+      "contracts_passed": 5,
+      "pass_rate": 0.5,
+      "llm_calls": 7,
+      "latency_p50_s": 3.884982540970668,
+      "latency_p95_s": 13.760207016847556,
+      "total_llm_seconds": 40.701153124915436,
+      "input_tokens": 2694,
+      "output_tokens": 298
+    },
+    {
+      "configuration": "B1 mono-B Qwen",
+      "strategy": "mono_b",
+      "cases": 10,
+      "contracts_passed": 8,
+      "pass_rate": 0.8,
+      "llm_calls": 7,
+      "latency_p50_s": 1.912922624964267,
+      "latency_p95_s": 14.918084204487956,
+      "total_llm_seconds": 32.46904304379132,
+      "input_tokens": 2146,
+      "output_tokens": 146
+    },
+    {
+      "configuration": "V2 routing",
+      "strategy": "routing",
+      "cases": 10,
+      "contracts_passed": 6,
+      "pass_rate": 0.6,
+      "llm_calls": 7,
+      "latency_p50_s": 6.816809166921303,
+      "latency_p95_s": 18.806053958705157,
+      "total_llm_seconds": 62.20393991598394,
+      "input_tokens": 2245,
+      "output_tokens": 193
+    },
+    {
+      "configuration": "V2 cascade",
+      "strategy": "cascade",
+      "cases": 10,
+      "contracts_passed": 9,
+      "pass_rate": 0.9,
+      "llm_calls": 12,
+      "latency_p50_s": 12.278876584023237,
+      "latency_p95_s": 12.52182387080975,
+      "total_llm_seconds": 68.93938025110401,
+      "input_tokens": 4480,
+      "output_tokens": 416
+    }
+  ]
+}

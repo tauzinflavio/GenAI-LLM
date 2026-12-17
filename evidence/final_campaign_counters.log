@@ -1,0 +1,103 @@
+W1217 21:12:00.390000 43982 torch/distributed/elastic/multiprocessing/redirects.py:35] NOTE: Redirects are currently not supported in MacOs.
+Loading weights:   0%|          | 0/290 [00:00<?, ?it/s]Loading weights:   0%|          | 1/290 [00:00<01:52,  2.57it/s]Loading weights:  51%|█████     | 148/290 [00:00<00:00, 396.22it/s]Loading weights:  81%|████████  | 235/290 [00:00<00:00, 337.32it/s]Loading weights: 100%|██████████| 290/290 [00:00<00:00, 294.20it/s]
+W1217 21:12:23.014000 43989 torch/distributed/elastic/multiprocessing/redirects.py:35] NOTE: Redirects are currently not supported in MacOs.
+Loading weights:   0%|          | 0/290 [00:00<?, ?it/s]Loading weights:   0%|          | 1/290 [00:01<07:21,  1.53s/it]Loading weights:  96%|█████████▌| 279/290 [00:01<00:00, 236.16it/s]Loading weights: 100%|██████████| 290/290 [00:01<00:00, 176.32it/s]
+W1217 21:12:58.944000 44056 torch/distributed/elastic/multiprocessing/redirects.py:35] NOTE: Redirects are currently not supported in MacOs.
+Loading weights:   0%|          | 0/290 [00:00<?, ?it/s]Loading weights:   0%|          | 1/290 [00:00<02:56,  1.64it/s]Loading weights:  44%|████▍     | 129/290 [00:00<00:00, 236.38it/s]Loading weights:  67%|██████▋   | 194/290 [00:01<00:00, 203.47it/s]Loading weights:  82%|████████▏ | 237/290 [00:01<00:00, 198.02it/s]Loading weights:  93%|█████████▎| 271/290 [00:01<00:00, 195.98it/s]Loading weights: 100%|██████████| 290/290 [00:01<00:00, 177.86it/s]
+[
+ {
+  "configuration": "B0 mono-A SmolLM2",
+  "strategy": "mono_a",
+  "cases": 10,
+  "contracts_passed": 5,
+  "pass_rate": 0.5,
+  "llm_calls": 7,
+  "latency_p50_s": 1.9614791250787675,
+  "latency_p95_s": 2.722237233852502,
+  "total_llm_seconds": 15.086547209066339,
+  "input_tokens": 2694,
+  "output_tokens": 298
+ },
+ {
+  "configuration": "B1 mono-B Qwen",
+  "strategy": "mono_b",
+  "cases": 10,
+  "contracts_passed": 9,
+  "pass_rate": 0.9,
+  "llm_calls": 7,
+  "latency_p50_s": 1.8711660830304027,
+  "latency_p95_s": 8.587302691885268,
+  "total_llm_seconds": 27.47482462611515,
+  "input_tokens": 2493,
+  "output_tokens": 169
+ },
+ {
+  "configuration": "V2 routing",
+  "strategy": "routing",
+  "cases": 10,
+  "contracts_passed": 7,
+  "pass_rate": 0.7,
+  "llm_calls": 7,
+  "latency_p50_s": 1.804873332963325,
+  "latency_p95_s": 5.9503755212877865,
+  "total_llm_seconds": 19.83159887394868,
+  "input_tokens": 2605,
+  "output_tokens": 221
+ },
+ {
+  "configuration": "V2 cascade",
+  "strategy": "cascade",
+  "cases": 10,
+  "contracts_passed": 9,
+  "pass_rate": 0.9,
+  "llm_calls": 12,
+  "latency_p50_s": 10.621929083019495,
+  "latency_p95_s": 23.894157116941635,
+  "total_llm_seconds": 92.62934212526307,
+  "input_tokens": 4480,
+  "output_tokens": 416
+ }
+]
+non-régression cache : True True
+{"label": "avant_cache_off", "concurrency": 1, "success": 18, "http_429": 0, "latency_p95_ok_s": 2.069079827651149, "throughput_success_s": 0.5364359084143259, "cache_hits": 0}
+{"label": "avant_cache_off", "concurrency": 5, "success": 1, "http_429": 19, "latency_p95_ok_s": 2.0944673749618232, "throughput_success_s": 0.47695172521007445, "cache_hits": 0}
+{"label": "apres_cache_froid", "concurrency": 1, "success": 18, "http_429": 0, "latency_p95_ok_s": 1.5797453669772947, "throughput_success_s": 1.0857516117112846, "cache_hits": 9}
+{"label": "apres_cache_froid", "concurrency": 5, "success": 1, "http_429": 19, "latency_p95_ok_s": 1.6254974579205737, "throughput_success_s": 0.6148332359637761, "cache_hits": 0}
+{"label": "apres_cache_chaud", "concurrency": 1, "success": 18, "http_429": 0, "latency_p95_ok_s": 0.00602313303388655, "throughput_success_s": 5.730204540829424, "cache_hits": 18}
+{"label": "apres_cache_chaud", "concurrency": 5, "success": 18, "http_429": 1, "latency_p95_ok_s": 0.026143347215838723, "throughput_success_s": 7.40363056570248, "cache_hits": 18}
+{'timestamp_utc': '2026-12-17T20:17:59.849593+00:00', 't_s': 4.837, 'event': 'normal_request', 'http': 200, 'contract_pass': True, 'seconds': 4.833}
+{'timestamp_utc': '2026-12-17T20:18:05.789486+00:00', 't_s': 10.776, 'event': 'normal_request', 'http': 200, 'contract_pass': True, 'seconds': 5.939}
+{'timestamp_utc': '2026-12-17T20:18:07.420447+00:00', 't_s': 12.407, 'event': 'normal_request', 'http': 502, 'contract_pass': False, 'seconds': 1.63}
+{'timestamp_utc': '2026-12-17T20:18:18.713980+00:00', 't_s': 23.701, 'event': 'normal_request', 'http': 200, 'contract_pass': True, 'seconds': 11.293}
+{'timestamp_utc': '2026-12-17T20:18:22.000954+00:00', 't_s': 26.988, 'event': 'normal_request', 'http': 200, 'contract_pass': True, 'seconds': 3.287}
+{'timestamp_utc': '2026-12-17T20:18:23.470636+00:00', 't_s': 28.457, 'event': 'normal_request', 'http': 200, 'contract_pass': True, 'seconds': 1.469}
+{'timestamp_utc': '2026-12-17T20:18:25.395309+00:00', 't_s': 30.382, 'event': 'normal_request', 'http': 200, 'contract_pass': True, 'seconds': 1.924}
+{'timestamp_utc': '2026-12-17T20:18:27.088105+00:00', 't_s': 32.075, 'event': 'normal_request', 'http': 200, 'contract_pass': True, 'seconds': 1.692}
+{'timestamp_utc': '2026-12-17T20:18:29.623776+00:00', 't_s': 34.611, 'event': 'normal_request', 'http': 200, 'contract_pass': True, 'seconds': 2.535}
+{'timestamp_utc': '2026-12-17T20:18:31.312307+00:00', 't_s': 36.299, 'event': 'normal_request', 'http': 200, 'contract_pass': True, 'seconds': 1.688}
+{'timestamp_utc': '2026-12-17T20:18:31.316627+00:00', 't_s': 36.303, 'event': 'fault_injected', 'fault': 'SIGTERM du processus Qwen (verifier) de cette instance', 'pid': 44313}
+{'timestamp_utc': '2026-12-17T20:18:31.830197+00:00', 't_s': 36.817, 'event': 'probes_during_fault', 'health_http': 200, 'ready_http': 503}
+{'timestamp_utc': '2026-12-17T20:18:31.941872+00:00', 't_s': 36.929, 'event': 'request_during_fault', 'http': 503, 'seconds': 0.111}
+{'timestamp_utc': '2026-12-17T20:18:31.955409+00:00', 't_s': 36.942, 'event': 'request_during_fault', 'http': 429, 'seconds': 0.013}
+{'timestamp_utc': '2026-12-17T20:18:31.964087+00:00', 't_s': 36.951, 'event': 'request_during_fault', 'http': 429, 'seconds': 0.009}
+{'timestamp_utc': '2026-12-17T20:18:31.971332+00:00', 't_s': 36.958, 'event': 'request_during_fault', 'http': 429, 'seconds': 0.007}
+{'timestamp_utc': '2026-12-17T20:18:31.975701+00:00', 't_s': 36.962, 'event': 'request_during_fault', 'http': 429, 'seconds': 0.004}
+{'timestamp_utc': '2026-12-17T20:18:31.979054+00:00', 't_s': 36.966, 'event': 'alert_check', 'availability_alert_firing': True, 'alert': {'timestamp_utc': '2026-12-17T20:18:31.842475+00:00', 'alert': 'disponibilite', 'transition': 'ok->firing', 'state': 'firing', 'sli': 'availability', 'value': 0.9, 'threshold': 0.95, 'window_requests': 10, 'sample': 10, 'action': 'Runbook : /readyz, puis POST /api/recover ; vérifier une inférence réelle conforme après reprise.'}}
+{'timestamp_utc': '2026-12-17T20:18:31.988750+00:00', 't_s': 36.976, 'event': 'degraded_mode_cached_request', 'http': 200, 'note': 'réponse déjà validée servie par le cache pendant la panne'}
+{'timestamp_utc': '2026-12-17T20:18:31.988773+00:00', 't_s': 36.976, 'event': 'recovery_requested', 'mode': 'automatique après la première requête indisponible', 'manual_call': False}
+{'timestamp_utc': '2026-12-17T20:18:41.157924+00:00', 't_s': 46.145, 'event': 'ready_again', 'ready_http': 200}
+{'timestamp_utc': '2026-12-17T20:18:42.783232+00:00', 't_s': 47.77, 'event': 'request_after_recovery', 'http': 200, 'contract_pass': True, 'cache': 'miss', 'seconds': 1.624}
+{'timestamp_utc': '2026-12-17T20:18:44.404271+00:00', 't_s': 49.391, 'event': 'request_after_recovery', 'http': 200, 'contract_pass': True, 'cache': 'miss', 'seconds': 1.621}
+{'timestamp_utc': '2026-12-17T20:18:47.438148+00:00', 't_s': 52.425, 'event': 'request_after_recovery', 'http': 200, 'contract_pass': True, 'cache': 'miss', 'seconds': 3.034}
+{'timestamp_utc': '2026-12-17T20:18:48.953077+00:00', 't_s': 53.94, 'event': 'request_after_recovery', 'http': 200, 'contract_pass': True, 'cache': 'miss', 'seconds': 1.515}
+{'timestamp_utc': '2026-12-17T20:18:50.431693+00:00', 't_s': 55.418, 'event': 'request_after_recovery', 'http': 200, 'contract_pass': True, 'cache': 'miss', 'seconds': 1.478}
+{'timestamp_utc': '2026-12-17T20:18:50.436554+00:00', 't_s': 55.423, 'event': 'request_after_recovery', 'http': 200, 'contract_pass': True, 'cache': 'hit', 'seconds': 0.005}
+{'timestamp_utc': '2026-12-17T20:18:50.440769+00:00', 't_s': 55.427, 'event': 'request_after_recovery', 'http': 200, 'contract_pass': True, 'cache': 'hit', 'seconds': 0.004}
+{'timestamp_utc': '2026-12-17T20:18:50.444911+00:00', 't_s': 55.432, 'event': 'request_after_recovery', 'http': 200, 'contract_pass': True, 'cache': 'hit', 'seconds': 0.004}
+{'timestamp_utc': '2026-12-17T20:18:50.450246+00:00', 't_s': 55.437, 'event': 'request_after_recovery', 'http': 200, 'contract_pass': True, 'cache': 'hit', 'seconds': 0.005}
+{'timestamp_utc': '2026-12-17T20:18:50.454162+00:00', 't_s': 55.441, 'event': 'request_after_recovery', 'http': 200, 'contract_pass': True, 'cache': 'hit', 'seconds': 0.004}
+{'timestamp_utc': '2026-12-17T20:18:50.458372+00:00', 't_s': 55.445, 'event': 'request_after_recovery', 'http': 200, 'contract_pass': True, 'cache': 'hit', 'seconds': 0.004}
+{'timestamp_utc': '2026-12-17T20:18:50.462283+00:00', 't_s': 55.449, 'event': 'request_after_recovery', 'http': 200, 'contract_pass': True, 'cache': 'hit', 'seconds': 0.004}
+alerte déclenchée True · résolue True · reprise 11.467000000000006
+/opt/homebrew/Cellar/python@3.14/3.14.1/Frameworks/Python.framework/Versions/3.14/lib/python3.14/multiprocessing/resource_tracker.py:369: UserWarning: resource_tracker: There appear to be 3 leaked semaphore objects to clean up at shutdown: {'/mp-50eof7_m', '/mp-4zzfi856', '/mp-aau2i0qw'}
+  warnings.warn(

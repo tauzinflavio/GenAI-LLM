@@ -1,20 +1,17 @@
-# FraudLab — fiche de synthèse
+# FraudLab - fiche de synthèse actualisée
 
-**Projet** : FraudLab — génération de fraudes synthétiques et notes d'aide à la revue Multi-LLM · ECE MSc2 IA 2026–2027 · dépôt `github.com/tauzinflavio/GenAI-LLM` (tag `v1.1-rc1`)
+**ECE MSc2 IA, 2026-2027.** Ahmed FILALI, Meriem SABRI, Flavio TAUZIN. Version locale 0.3.0-rc2, 17 décembre 2026. Présentation reportée.
 
-**Équipe et rôles** (travail en parallèle sur tous les blocs) : **Ahmed FILALI** — données et baselines (J1), jeu gelé et benchmarks (J2), charge et panne (TP09), business case · **Meriem SABRI** — évaluation de la diffusion (J1), orchestration Multi-LLM (J2), SLO, alertes, FinOps et Green AI (TP09) · **Flavio TAUZIN** — entraînement DDPM (J1), gardes et contrôle JSON (J2), application, CI, cache et rollback (TP09). Cadrage, analyse et rapport faits ensemble.
+**Objectif.** Préparer une revue d'alerte fraude sous contrôle humain. Tester l'augmentation par diffusion et comparer un mono-LLM à une orchestration Multi-LLM, avec coûts et limites explicites. Aucune décision bancaire automatique.
 
-**Problématique.** Un analyste fraude traite des alertes carte : les fraudes sont rares (473 / 283 726 transactions) et la revue d'une alerte est longue et répétitive. Peut-on (J1) enrichir les fraudes rares par diffusion pour mieux détecter, et (J2) préparer automatiquement une note de revue fiable, sobre et contrôlée, sans faire sortir de données du poste ?
+**J1.** Données publiques anonymisées, partitions chronologiques. La pondération atteint une AP de validation de 0,7532 contre 0,6836 pour DDPM x4. L'écart au test ne prouve pas une supériorité de la diffusion : l'intervalle de confiance contient zéro. Le studio de diffusion reste démontrable.
 
-**Enjeux.** Métier : temps de revue (hypothèse 6,25 min/alerte), qualité et traçabilité, aucune décision automatique. Techniques : données déséquilibrées et anonymisées (PCA), hallucination et injection de prompt, budget nul (CPU, 8 Go), confidentialité (inférence locale), mesure honnête coût/énergie.
+**J2.** Dernier jeu gelé : mono-B **9/10**, dont trois gardes sans LLM, P95 en processus **8.59 s**, hors chargement. Qwen seul constitue le profil de production. Routing et cascade restent disponibles pour comparaison. Le contrôle automatique ne remplace pas la relecture humaine.
 
-**Solution.** Application locale FastAPI + interface : détecteur pondéré → note JSON générée par un orchestrateur de deux LLM locaux (SmolLM2-360M, Qwen2.5-0.5B : mono, routing, cascade) avec gardes, budgets, contrôle strict et abstention → décision humaine journalisée (SQLite). Studio DDPM tabulaire (J1). Industrialisation TP09 : CI GitHub Actions + quality gate, `/health` `/ready`, logs corrélés, tableau de bord `/ops`, 4 SLO et alertes, cache exact, rollback blue/green.
+**Industrialisation.** Application et API locales, SQLite, logs corrélés, cache exact, SLO et alertes, reprise automatique des rôles nécessaires. Attention SDPA, quatre threads et un seul modèle chargé pour une baseline. Contrôle de qualité lié aux empreintes du code, du profil et des données. Dossier complet et manifeste de remise.
 
-**Principaux résultats (mesurés sauf mention).**
-- **J1** : AP validation pondération 0,753 > DDPM x4 0,684 > original 0,624 ; au test, écart DDPM–pondération non significatif (IC −0,060 ; +0,084) → diffusion non retenue pour la production.
-- **J2** : jeu gelé de 10 cas : Qwen seul **9/10**, SmolLM2 5/10, routing 7/10, cascade 6/10 → le meilleur mono-modèle bat le Multi-LLM ; l'orchestrateur est conservé pour ses contrôles.
-- **Optimisation** : cache des notes validées → débit utile +77 %, appels LLM −50 %, énergie/succès −44 % (estimée), qualité identique ; P95 0,007 s à chaud.
-- **Exploitation** : alerte de panne en 0,54 s, reprise en 16,4 s, rollback en 22,9 s ; coût d'inférence ≈ 0,000 004 €/note, ≈ 0,4 mg CO₂e/note (estimés) ; API 0 €.
-- **Valeur** (hypothétique) : ROI année 1 de −122 % / +13 % / +80 % (pessimiste / central / optimiste) ; rentable dès 1,83 min gagnée par alerte.
+**Mesures et coût.** Campagnes qualité, charge et panne documentées séparément. Cache validé sans régression. L'énergie et le CO2e sont des estimations sous hypothèses déclarées, pas des mesures électriques. Le ROI central de +13 % est un scénario pédagogique, non un gain bancaire observé.
 
-**Décision** : GO sous conditions pour un pilote local mono-analyste supervisé ; NO-GO pour 1 000 utilisateurs sur une instance (latence et capacité). Suite : relance automatique des workers, 2–3 instances avec cache partagé, jeu gelé élargi et annoté humainement.
+**Décision.** Contrôle de qualité validé au seuil inchangé de 90 %. GO sous conditions pour la démonstration locale supervisée. NO-GO pour une ouverture bancaire ou 1 000 utilisateurs sur cette instance. Limites : montant zéro, jeu de dix cas, pics de charge et absence d'authentification.
+
+**Reste humain.** Le groupe doit compléter la relecture des 158 sorties préparées, confirmer ses contributions et valider la décision finale. Aucun avis humain n'a été inventé.

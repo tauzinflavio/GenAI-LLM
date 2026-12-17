@@ -2,7 +2,7 @@
 import hashlib,json,zipfile
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
-ARCHIVE=ROOT.parent/'FraudLab_code_et_rapports.zip'
+ARCHIVE=ROOT.parent/'FraudLab_final_complet.zip'
 
 def included(path):
     rel=path.relative_to(ROOT)

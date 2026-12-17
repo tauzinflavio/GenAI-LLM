@@ -1,0 +1,18 @@
+{
+  "service_version": "0.3.0-rc2",
+  "github_base_commit": "18190683721ef7689e6d13e13cbf7afacef18bdb",
+  "local_ci_passed": true,
+  "quality_gate_passed": true,
+  "mono_b_contracts": 9,
+  "frozen_cases": 10,
+  "human_annotations_generated": 0,
+  "human_review_pending": true,
+  "presentation_deferred": true,
+  "rollback_ok": true,
+  "rollback_seconds": 84.27632687508594,
+  "incident_recovery_seconds": 11.467000000000006,
+  "api_journey_checks": 16,
+  "submission_checks": 34,
+  "service_safety_checks": 11,
+  "github_publication": "Publication demandée sur main via gh/Git ; vérifier le statut distant de la CI"
+}

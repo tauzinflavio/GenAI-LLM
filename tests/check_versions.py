@@ -45,6 +45,9 @@ quality_path = ROOT / 'experiments/tp09/quality.json'
 check('quality campaign recorded', quality_path.exists())
 quality = json.loads(quality_path.read_text())
 env = quality['environment']
+from evaluation_versions import evaluation_matches
+check('inference implementation unchanged since evaluation', evaluation_matches(env, ROOT),
+      '→ code de routage, budgets ou génération modifié/non tracé : relancer la campagne quality')
 check('prompt unchanged since evaluation', env['prompt_sha256'] == sha('configs/prompts/report_v2.txt'),
       '→ prompt modifié : relancer python scripts/tp09_campaign.py quality')
 check('model revisions unchanged since evaluation',
@@ -67,3 +70,4 @@ check('no secret in tracked files', not leaks, str(leaks))
 check('no .env tracked', '.env' not in tracked)
 
 print(f'{len(checks)} contrôles de versions réussis')
+

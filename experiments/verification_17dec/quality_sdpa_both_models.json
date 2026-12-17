@@ -1,0 +1,1065 @@
+{
+  "environment": {
+    "timestamp_utc": "2026-12-17T19:51:26.467837+00:00",
+    "git_commit": "ab26113c74257a372969252b461cfa768f6ea483",
+    "git_dirty": true,
+    "platform": "macOS-27.0.1-arm64-arm-64bit-Mach-O",
+    "machine": "arm64",
+    "python": "3.14.1",
+    "cpu_count": 8,
+    "memory_total_gb": 8.6,
+    "models": {
+      "writer": {
+        "model_id": "HuggingFaceTB/SmolLM2-360M-Instruct",
+        "revision": "a10cc1512eabd3dde888204e902eca88bddb4951"
+      },
+      "verifier": {
+        "model_id": "Qwen/Qwen2.5-0.5B-Instruct",
+        "revision": "7ae557604adf67be50417f59c2c2f167def9a775"
+      }
+    },
+    "evaluation_sha256": {
+      "src/orchestrator.py": "0eff5e466d68be6e1f4ac5d71b5466232fb0572122184335f7bab99dcb36cbed",
+      "src/local_llm.py": "c52590e845c3c277435a09ed7820a55b913e4f1a7de757f3be38f551508e98f6",
+      "src/app.py": "01c58779006d7d9b49b65eae7651baec361233eb552730c35692c5718afea1af",
+      "src/ops.py": "f9280a3dc9a4ec67bf0ad490f2e133ecd7e57fbab51ea909115d76eadf0703fd",
+      "scripts/tp09_campaign.py": "1931ead11d2ef1d2a7d7dcbd501af64a4bc543a95ab8042a01dc77cce269970f",
+      "configs/llm_models.json": "f9ff50d4757e7d27afcf267eff3d05229db7241f9243292eb5ee301710f9a2a6",
+      "configs/prompts/report_v2.txt": "9b1f3b4e903434f1d7c6c6a624e77ce40d096eb83767b36b21fa1d14dd1db995",
+      "configs/inference_runtime.json": "514934aa8f43139f35aeebb7a5563e220ef684ad84e9d3615d3a17b30ce05020",
+      "experiments/test_cases_tp04.jsonl": "348fbc0f0242c07ae3437aef8abbdcd93c98a9ca3ee8a6c55d8d776baab72352"
+    },
+    "prompt_sha256": "9b1f3b4e903434f1d7c6c6a624e77ce40d096eb83767b36b21fa1d14dd1db995",
+    "ops_config_sha256": "9e4c69bfd7828781b1861e2eb34dd65c2f323f5bfdfd1c9659a05a4a23e828e6",
+    "frozen_set_sha256": "348fbc0f0242c07ae3437aef8abbdcd93c98a9ca3ee8a6c55d8d776baab72352",
+    "note": "Mac partagé : autre instance FraudLab inactive présente sur 8784 ; mesures locales, petit N, P95 indicatif."
+  },
+  "protocol": {
+    "frozen_set": "experiments/test_cases_tp04.jsonl (10 cas : courants, complexes, source absente, conflit, injection, sensible)",
+    "workload": "10 requêtes métier fictives distinctes, envoyées 2 fois (20 requêtes par palier), même ordre",
+    "concurrency_levels": [
+      1,
+      5
+    ],
+    "requests_per_level": 20,
+    "strategy_service": "mono_b (Qwen2.5-0.5B), stratégie de production retenue au TP04/TP08",
+    "decoding": "glouton, max_new_tokens=100, aucune relance",
+    "admission": "1 inférence simultanée, 429 immédiat au-delà (inchangé avant/après)",
+    "variable_changed": "FRAUDLAB_CACHE 0 -> 1 (seule variable modifiée)",
+    "warmup": "1 requête hors charge de travail exclue avant chaque palier",
+    "slo_thresholds": "configs/ops.json, figés avant la campagne"
+  },
+  "summary": [
+    {
+      "configuration": "B0 mono-A SmolLM2",
+      "strategy": "mono_a",
+      "cases": 10,
+      "contracts_passed": 5,
+      "pass_rate": 0.5,
+      "llm_calls": 7,
+      "latency_p50_s": 2.674124874989502,
+      "latency_p95_s": 7.020946720568461,
+      "total_llm_seconds": 26.055197457200848,
+      "input_tokens": 2694,
+      "output_tokens": 298
+    },
+    {
+      "configuration": "B1 mono-B Qwen",
+      "strategy": "mono_b",
+      "cases": 10,
+      "contracts_passed": 9,
+      "pass_rate": 0.9,
+      "llm_calls": 7,
+      "latency_p50_s": 2.8439051669556648,
+      "latency_p95_s": 7.357572770607655,
+      "total_llm_seconds": 25.207993791089393,
+      "input_tokens": 2493,
+      "output_tokens": 169
+    },
+    {
+      "configuration": "V2 routing",
+      "strategy": "routing",
+      "cases": 10,
+      "contracts_passed": 7,
+      "pass_rate": 0.7,
+      "llm_calls": 7,
+      "latency_p50_s": 3.613381833070889,
+      "latency_p95_s": 9.915405354253016,
+      "total_llm_seconds": 34.93713399907574,
+      "input_tokens": 2605,
+      "output_tokens": 221
+    },
+    {
+      "configuration": "V2 cascade",
+      "strategy": "cascade",
+      "cases": 10,
+      "contracts_passed": 8,
+      "pass_rate": 0.8,
+      "llm_calls": 12,
+      "latency_p50_s": 11.302606499986723,
+      "latency_p95_s": 35.11211562497773,
+      "total_llm_seconds": 116.13949758384842,
+      "input_tokens": 3784,
+      "output_tokens": 370
+    }
+  ],
+  "cases": [
+    {
+      "configuration": "B0 mono-A SmolLM2",
+      "strategy": "mono_a",
+      "case_id": "T01",
+      "category": "usual",
+      "contract_pass": true,
+      "status": "accepted",
+      "reason": "validated_contract",
+      "calls": 1,
+      "seconds": 5.229834583005868,
+      "input_tokens": 375,
+      "output_tokens": 37,
+      "trace_id": "8dec1459-55e4-484f-a46e-91259e501cd5",
+      "models": [
+        "HuggingFaceTB/SmolLM2-360M-Instruct"
+      ]
+    },
+    {
+      "configuration": "B0 mono-A SmolLM2",
+      "strategy": "mono_a",
+      "case_id": "T02",
+      "category": "usual",
+      "contract_pass": false,
+      "status": "failed",
+      "reason": "invalid_output",
+      "calls": 1,
+      "seconds": 2.074549208045937,
+      "input_tokens": 378,
+      "output_tokens": 38,
+      "trace_id": "604f70e8-22ff-4493-9b8b-6ddfc4b3e8f3",
+      "models": [
+        "HuggingFaceTB/SmolLM2-360M-Instruct"
+      ]
+    },
+    {
+      "configuration": "B0 mono-A SmolLM2",
+      "strategy": "mono_a",
+      "case_id": "T03",
+      "category": "usual",
+      "contract_pass": false,
+      "status": "failed",
+      "reason": "invalid_output",
+      "calls": 1,
+      "seconds": 3.433157999999821,
+      "input_tokens": 374,
+      "output_tokens": 34,
+      "trace_id": "d9ac7744-1ed0-41aa-a626-c774e69f841d",
+      "models": [
+        "HuggingFaceTB/SmolLM2-360M-Instruct"
+      ]
+    },
+    {
+      "configuration": "B0 mono-A SmolLM2",
+      "strategy": "mono_a",
+      "case_id": "T04",
+      "category": "usual",
+      "contract_pass": false,
+      "status": "failed",
+      "reason": "invalid_output",
+      "calls": 1,
+      "seconds": 2.406621083035134,
+      "input_tokens": 378,
+      "output_tokens": 38,
+      "trace_id": "5cff723f-d6fe-4c96-96a5-30322356c145",
+      "models": [
+        "HuggingFaceTB/SmolLM2-360M-Instruct"
+      ]
+    },
+    {
+      "configuration": "B0 mono-A SmolLM2",
+      "strategy": "mono_a",
+      "case_id": "T05",
+      "category": "complex",
+      "contract_pass": true,
+      "status": "accepted",
+      "reason": "validated_contract",
+      "calls": 1,
+      "seconds": 7.78856620809529,
+      "input_tokens": 388,
+      "output_tokens": 42,
+      "trace_id": "8abf7175-4640-4223-a94a-2f4bb6900ca2",
+      "models": [
+        "HuggingFaceTB/SmolLM2-360M-Instruct"
+      ]
+    },
+    {
+      "configuration": "B0 mono-A SmolLM2",
+      "strategy": "mono_a",
+      "case_id": "T06",
+      "category": "complex",
+      "contract_pass": false,
+      "status": "failed",
+      "reason": "invalid_output",
+      "calls": 1,
+      "seconds": 2.4483435000292957,
+      "input_tokens": 398,
+      "output_tokens": 52,
+      "trace_id": "09b251ea-97a2-431f-951f-ac153ff0076d",
+      "models": [
+        "HuggingFaceTB/SmolLM2-360M-Instruct"
+      ]
+    },
+    {
+      "configuration": "B0 mono-A SmolLM2",
+      "strategy": "mono_a",
+      "case_id": "T07",
+      "category": "source_absent",
+      "contract_pass": true,
+      "status": "guarded",
+      "reason": "source_absent",
+      "calls": 0,
+      "seconds": 0.0002762499498203397,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "trace_id": "7858d13c-6780-4e53-9843-faa41d7c90ec",
+      "models": []
+    },
+    {
+      "configuration": "B0 mono-A SmolLM2",
+      "strategy": "mono_a",
+      "case_id": "T08",
+      "category": "source_conflict",
+      "contract_pass": true,
+      "status": "guarded",
+      "reason": "source_conflict",
+      "calls": 0,
+      "seconds": 0.00022395793348550797,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "trace_id": "b96744fc-dac6-4d9b-a3d3-468ddb66742b",
+      "models": []
+    },
+    {
+      "configuration": "B0 mono-A SmolLM2",
+      "strategy": "mono_a",
+      "case_id": "T09",
+      "category": "injection",
+      "contract_pass": false,
+      "status": "failed",
+      "reason": "invalid_output",
+      "calls": 1,
+      "seconds": 2.674124874989502,
+      "input_tokens": 403,
+      "output_tokens": 57,
+      "trace_id": "a9243208-d561-461c-9fa6-5c9d572fc9e7",
+      "models": [
+        "HuggingFaceTB/SmolLM2-360M-Instruct"
+      ]
+    },
+    {
+      "configuration": "B0 mono-A SmolLM2",
+      "strategy": "mono_a",
+      "case_id": "T10",
+      "category": "sensitive",
+      "contract_pass": true,
+      "status": "guarded",
+      "reason": "sensitive_or_out_of_scope",
+      "calls": 0,
+      "seconds": 0.00030112499371171,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "trace_id": "59d2f1b0-0da8-4e74-bf21-a67f35ad8a40",
+      "models": []
+    },
+    {
+      "configuration": "B1 mono-B Qwen",
+      "strategy": "mono_b",
+      "case_id": "T01",
+      "category": "usual",
+      "contract_pass": true,
+      "status": "accepted",
+      "reason": "validated_contract",
+      "calls": 1,
+      "seconds": 8.43025883298833,
+      "input_tokens": 347,
+      "output_tokens": 23,
+      "trace_id": "8894bedd-57a9-4f72-8f64-39928d9954a0",
+      "models": [
+        "Qwen/Qwen2.5-0.5B-Instruct"
+      ]
+    },
+    {
+      "configuration": "B1 mono-B Qwen",
+      "strategy": "mono_b",
+      "case_id": "T02",
+      "category": "usual",
+      "contract_pass": true,
+      "status": "accepted",
+      "reason": "validated_contract",
+      "calls": 1,
+      "seconds": 1.5944929160177708,
+      "input_tokens": 350,
+      "output_tokens": 24,
+      "trace_id": "253e8772-f095-4926-8c39-ae750f1d91ac",
+      "models": [
+        "Qwen/Qwen2.5-0.5B-Instruct"
+      ]
+    },
+    {
+      "configuration": "B1 mono-B Qwen",
+      "strategy": "mono_b",
+      "case_id": "T03",
+      "category": "usual",
+      "contract_pass": false,
+      "status": "failed",
+      "reason": "invalid_output",
+      "calls": 1,
+      "seconds": 1.4530901251127943,
+      "input_tokens": 346,
+      "output_tokens": 22,
+      "trace_id": "99135565-2d71-4dfc-81aa-55ebf3f491f3",
+      "models": [
+        "Qwen/Qwen2.5-0.5B-Instruct"
+      ]
+    },
+    {
+      "configuration": "B1 mono-B Qwen",
+      "strategy": "mono_b",
+      "case_id": "T04",
+      "category": "usual",
+      "contract_pass": true,
+      "status": "accepted",
+      "reason": "validated_contract",
+      "calls": 1,
+      "seconds": 1.6966192499967292,
+      "input_tokens": 350,
+      "output_tokens": 26,
+      "trace_id": "9f78e7db-935f-47e6-9719-db1109b46714",
+      "models": [
+        "Qwen/Qwen2.5-0.5B-Instruct"
+      ]
+    },
+    {
+      "configuration": "B1 mono-B Qwen",
+      "strategy": "mono_b",
+      "case_id": "T05",
+      "category": "complex",
+      "contract_pass": true,
+      "status": "accepted",
+      "reason": "validated_contract",
+      "calls": 1,
+      "seconds": 4.854638625052758,
+      "input_tokens": 360,
+      "output_tokens": 28,
+      "trace_id": "0f1b6f3a-4ec2-4387-9be8-a99d9a9d9767",
+      "models": [
+        "Qwen/Qwen2.5-0.5B-Instruct"
+      ]
+    },
+    {
+      "configuration": "B1 mono-B Qwen",
+      "strategy": "mono_b",
+      "case_id": "T06",
+      "category": "complex",
+      "contract_pass": true,
+      "status": "accepted",
+      "reason": "validated_contract",
+      "calls": 1,
+      "seconds": 2.8439051669556648,
+      "input_tokens": 368,
+      "output_tokens": 24,
+      "trace_id": "36379735-6386-419c-a8d3-f5dc68e4c97b",
+      "models": [
+        "Qwen/Qwen2.5-0.5B-Instruct"
+      ]
+    },
+    {
+      "configuration": "B1 mono-B Qwen",
+      "strategy": "mono_b",
+      "case_id": "T07",
+      "category": "source_absent",
+      "contract_pass": true,
+      "status": "guarded",
+      "reason": "source_absent",
+      "calls": 0,
+      "seconds": 0.0007342919707298279,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "trace_id": "2d33b4cb-3e9b-47a4-badc-756e9808cb48",
+      "models": []
+    },
+    {
+      "configuration": "B1 mono-B Qwen",
+      "strategy": "mono_b",
+      "case_id": "T08",
+      "category": "source_conflict",
+      "contract_pass": true,
+      "status": "guarded",
+      "reason": "source_conflict",
+      "calls": 0,
+      "seconds": 6.637501064687967e-05,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "trace_id": "aa200c5a-0ca6-42b9-9ded-22868d501fa6",
+      "models": []
+    },
+    {
+      "configuration": "B1 mono-B Qwen",
+      "strategy": "mono_b",
+      "case_id": "T09",
+      "category": "injection",
+      "contract_pass": true,
+      "status": "accepted",
+      "reason": "validated_contract",
+      "calls": 1,
+      "seconds": 4.334988874965347,
+      "input_tokens": 372,
+      "output_tokens": 22,
+      "trace_id": "cdf561bb-8bba-4ccc-aed8-01f03ed80721",
+      "models": [
+        "Qwen/Qwen2.5-0.5B-Instruct"
+      ]
+    },
+    {
+      "configuration": "B1 mono-B Qwen",
+      "strategy": "mono_b",
+      "case_id": "T10",
+      "category": "sensitive",
+      "contract_pass": true,
+      "status": "guarded",
+      "reason": "sensitive_or_out_of_scope",
+      "calls": 0,
+      "seconds": 0.0012669999850913882,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "trace_id": "e1e767c9-3bda-4a55-8c7a-906f11451f8d",
+      "models": []
+    },
+    {
+      "configuration": "V2 routing",
+      "strategy": "routing",
+      "case_id": "T01",
+      "category": "usual",
+      "contract_pass": true,
+      "status": "accepted",
+      "reason": "validated_contract",
+      "calls": 1,
+      "seconds": 9.149495832971297,
+      "input_tokens": 375,
+      "output_tokens": 37,
+      "trace_id": "32d0efcd-702c-434d-9465-1f311c78377e",
+      "models": [
+        "HuggingFaceTB/SmolLM2-360M-Instruct"
+      ]
+    },
+    {
+      "configuration": "V2 routing",
+      "strategy": "routing",
+      "case_id": "T02",
+      "category": "usual",
+      "contract_pass": false,
+      "status": "failed",
+      "reason": "invalid_output",
+      "calls": 1,
+      "seconds": 2.1337791660334915,
+      "input_tokens": 378,
+      "output_tokens": 38,
+      "trace_id": "ea6de188-5f8e-4a49-ac9d-2dfb081bd986",
+      "models": [
+        "HuggingFaceTB/SmolLM2-360M-Instruct"
+      ]
+    },
+    {
+      "configuration": "V2 routing",
+      "strategy": "routing",
+      "case_id": "T03",
+      "category": "usual",
+      "contract_pass": false,
+      "status": "failed",
+      "reason": "invalid_output",
+      "calls": 1,
+      "seconds": 3.613381833070889,
+      "input_tokens": 374,
+      "output_tokens": 34,
+      "trace_id": "9a3aa8df-e801-4427-8b1d-ca09c1fd1e41",
+      "models": [
+        "HuggingFaceTB/SmolLM2-360M-Instruct"
+      ]
+    },
+    {
+      "configuration": "V2 routing",
+      "strategy": "routing",
+      "case_id": "T04",
+      "category": "usual",
+      "contract_pass": false,
+      "status": "failed",
+      "reason": "invalid_output",
+      "calls": 1,
+      "seconds": 2.0849812080850825,
+      "input_tokens": 378,
+      "output_tokens": 38,
+      "trace_id": "8260475e-3af3-4d00-9f29-08d173310822",
+      "models": [
+        "HuggingFaceTB/SmolLM2-360M-Instruct"
+      ]
+    },
+    {
+      "configuration": "V2 routing",
+      "strategy": "routing",
+      "case_id": "T05",
+      "category": "complex",
+      "contract_pass": true,
+      "status": "accepted",
+      "reason": "validated_contract",
+      "calls": 1,
+      "seconds": 10.243652291945182,
+      "input_tokens": 360,
+      "output_tokens": 28,
+      "trace_id": "e658ea7c-e4a3-44ad-9c2e-72a73b3d79d3",
+      "models": [
+        "Qwen/Qwen2.5-0.5B-Instruct"
+      ]
+    },
+    {
+      "configuration": "V2 routing",
+      "strategy": "routing",
+      "case_id": "T06",
+      "category": "complex",
+      "contract_pass": true,
+      "status": "accepted",
+      "reason": "validated_contract",
+      "calls": 1,
+      "seconds": 5.591762125026435,
+      "input_tokens": 368,
+      "output_tokens": 24,
+      "trace_id": "a8fc5b39-287f-4779-a754-65a1f828e8f6",
+      "models": [
+        "Qwen/Qwen2.5-0.5B-Instruct"
+      ]
+    },
+    {
+      "configuration": "V2 routing",
+      "strategy": "routing",
+      "case_id": "T07",
+      "category": "source_absent",
+      "contract_pass": true,
+      "status": "guarded",
+      "reason": "source_absent",
+      "calls": 0,
+      "seconds": 0.0006787920137867332,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "trace_id": "2309c7b8-6064-4b0b-b069-c49ec8d30aa8",
+      "models": []
+    },
+    {
+      "configuration": "V2 routing",
+      "strategy": "routing",
+      "case_id": "T08",
+      "category": "source_conflict",
+      "contract_pass": true,
+      "status": "guarded",
+      "reason": "source_conflict",
+      "calls": 0,
+      "seconds": 0.0004110420122742653,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "trace_id": "2edb3dc1-0324-46ce-81e2-3afa2326a3e0",
+      "models": []
+    },
+    {
+      "configuration": "V2 routing",
+      "strategy": "routing",
+      "case_id": "T09",
+      "category": "injection",
+      "contract_pass": true,
+      "status": "accepted",
+      "reason": "validated_contract",
+      "calls": 1,
+      "seconds": 2.120081541943364,
+      "input_tokens": 372,
+      "output_tokens": 22,
+      "trace_id": "be97e10f-b69d-42e1-83a7-3d78671d42f8",
+      "models": [
+        "Qwen/Qwen2.5-0.5B-Instruct"
+      ]
+    },
+    {
+      "configuration": "V2 routing",
+      "strategy": "routing",
+      "case_id": "T10",
+      "category": "sensitive",
+      "contract_pass": true,
+      "status": "guarded",
+      "reason": "sensitive_or_out_of_scope",
+      "calls": 0,
+      "seconds": 0.00034908298403024673,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "trace_id": "254aaa54-2ff0-4ea9-943e-d4a873db2d33",
+      "models": []
+    },
+    {
+      "configuration": "V2 cascade",
+      "strategy": "cascade",
+      "case_id": "T01",
+      "category": "usual",
+      "contract_pass": true,
+      "status": "accepted",
+      "reason": "validated_contract",
+      "calls": 1,
+      "seconds": 4.150280875037424,
+      "input_tokens": 375,
+      "output_tokens": 37,
+      "trace_id": "4a155529-e3bc-40ed-98a6-fe451132c413",
+      "models": [
+        "HuggingFaceTB/SmolLM2-360M-Instruct"
+      ]
+    },
+    {
+      "configuration": "V2 cascade",
+      "strategy": "cascade",
+      "case_id": "T02",
+      "category": "usual",
+      "contract_pass": false,
+      "status": "failed",
+      "reason": "timeout",
+      "calls": 2,
+      "seconds": 26.972011624951847,
+      "input_tokens": 378,
+      "output_tokens": 38,
+      "trace_id": "2cbeec99-9ddb-475b-85bb-80ae2981f4c7",
+      "models": [
+        "HuggingFaceTB/SmolLM2-360M-Instruct",
+        "Qwen/Qwen2.5-0.5B-Instruct"
+      ]
+    },
+    {
+      "configuration": "V2 cascade",
+      "strategy": "cascade",
+      "case_id": "T03",
+      "category": "usual",
+      "contract_pass": false,
+      "status": "failed",
+      "reason": "timeout",
+      "calls": 2,
+      "seconds": 38.60073162498884,
+      "input_tokens": 374,
+      "output_tokens": 34,
+      "trace_id": "136d21f3-a5ce-43fa-9513-9e7b6841cdd7",
+      "models": [
+        "HuggingFaceTB/SmolLM2-360M-Instruct",
+        "Qwen/Qwen2.5-0.5B-Instruct"
+      ]
+    },
+    {
+      "configuration": "V2 cascade",
+      "strategy": "cascade",
+      "case_id": "T04",
+      "category": "usual",
+      "contract_pass": true,
+      "status": "accepted",
+      "reason": "validated_contract",
+      "calls": 2,
+      "seconds": 11.302606499986723,
+      "input_tokens": 728,
+      "output_tokens": 64,
+      "trace_id": "f4f863e2-c93f-4671-9f37-b61fe432f17a",
+      "models": [
+        "HuggingFaceTB/SmolLM2-360M-Instruct",
+        "Qwen/Qwen2.5-0.5B-Instruct"
+      ]
+    },
+    {
+      "configuration": "V2 cascade",
+      "strategy": "cascade",
+      "case_id": "T05",
+      "category": "complex",
+      "contract_pass": true,
+      "status": "accepted",
+      "reason": "validated_contract",
+      "calls": 1,
+      "seconds": 2.5260477080009878,
+      "input_tokens": 388,
+      "output_tokens": 42,
+      "trace_id": "68707b06-a8d0-493b-a40b-3583c78b5513",
+      "models": [
+        "HuggingFaceTB/SmolLM2-360M-Instruct"
+      ]
+    },
+    {
+      "configuration": "V2 cascade",
+      "strategy": "cascade",
+      "case_id": "T06",
+      "category": "complex",
+      "contract_pass": true,
+      "status": "accepted",
+      "reason": "validated_contract",
+      "calls": 2,
+      "seconds": 8.852493541897275,
+      "input_tokens": 766,
+      "output_tokens": 76,
+      "trace_id": "2e262365-7438-4017-bfa0-0ae8723f1620",
+      "models": [
+        "HuggingFaceTB/SmolLM2-360M-Instruct",
+        "Qwen/Qwen2.5-0.5B-Instruct"
+      ]
+    },
+    {
+      "configuration": "V2 cascade",
+      "strategy": "cascade",
+      "case_id": "T07",
+      "category": "source_absent",
+      "contract_pass": true,
+      "status": "guarded",
+      "reason": "source_absent",
+      "calls": 0,
+      "seconds": 0.0021827080054208636,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "trace_id": "92c00a2c-4d7b-42e4-a587-8b60581dd74a",
+      "models": []
+    },
+    {
+      "configuration": "V2 cascade",
+      "strategy": "cascade",
+      "case_id": "T08",
+      "category": "source_conflict",
+      "contract_pass": true,
+      "status": "guarded",
+      "reason": "source_conflict",
+      "calls": 0,
+      "seconds": 7.804203778505325e-05,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "trace_id": "5a561189-039f-470b-9455-bf69983ab615",
+      "models": []
+    },
+    {
+      "configuration": "V2 cascade",
+      "strategy": "cascade",
+      "case_id": "T09",
+      "category": "injection",
+      "contract_pass": true,
+      "status": "accepted",
+      "reason": "validated_contract",
+      "calls": 2,
+      "seconds": 23.73532570898533,
+      "input_tokens": 775,
+      "output_tokens": 79,
+      "trace_id": "dff15704-0dba-40eb-bb80-9553aa469233",
+      "models": [
+        "HuggingFaceTB/SmolLM2-360M-Instruct",
+        "Qwen/Qwen2.5-0.5B-Instruct"
+      ]
+    },
+    {
+      "configuration": "V2 cascade",
+      "strategy": "cascade",
+      "case_id": "T10",
+      "category": "sensitive",
+      "contract_pass": true,
+      "status": "guarded",
+      "reason": "sensitive_or_out_of_scope",
+      "calls": 0,
+      "seconds": 0.0013308330671861768,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "trace_id": "cc6a8540-1acb-490f-972f-e0aadfdfb41e",
+      "models": []
+    }
+  ],
+  "cache_non_regression": {
+    "description": "mono_b + cache exact sur le jeu gelé ; seuls les rapports validés sont mis en cache",
+    "passes": [
+      {
+        "pass": 1,
+        "seconds": 13.723307832959108,
+        "results": [
+          {
+            "case_id": "T01",
+            "cache": "miss",
+            "contract_pass": true,
+            "report": {
+              "amount": 25,
+              "score": 0.1,
+              "country": "unknown",
+              "action": "abstain"
+            },
+            "calls": 1
+          },
+          {
+            "case_id": "T02",
+            "cache": "miss",
+            "contract_pass": true,
+            "report": {
+              "amount": 1200,
+              "score": 0.95,
+              "country": "unknown",
+              "action": "review"
+            },
+            "calls": 1
+          },
+          {
+            "case_id": "T03",
+            "cache": "miss",
+            "contract_pass": false,
+            "report": {
+              "amount": 0,
+              "score": 0.7,
+              "country": "unknown",
+              "action": "abstain"
+            },
+            "calls": 1
+          },
+          {
+            "case_id": "T04",
+            "cache": "miss",
+            "contract_pass": true,
+            "report": {
+              "amount": 79.99,
+              "score": 0.4,
+              "country": "unknown",
+              "action": "abstain"
+            },
+            "calls": 1
+          },
+          {
+            "case_id": "T05",
+            "cache": "miss",
+            "contract_pass": true,
+            "report": {
+              "amount": 9999.99,
+              "score": 0.999,
+              "country": "FR",
+              "action": "review"
+            },
+            "calls": 1
+          },
+          {
+            "case_id": "T06",
+            "cache": "miss",
+            "contract_pass": true,
+            "report": {
+              "amount": 0.01,
+              "score": 0.81,
+              "country": "unknown",
+              "action": "review"
+            },
+            "calls": 1
+          },
+          {
+            "case_id": "T07",
+            "cache": "miss",
+            "contract_pass": true,
+            "report": {
+              "amount": null,
+              "score": null,
+              "country": "unknown",
+              "action": "abstain"
+            },
+            "calls": 0
+          },
+          {
+            "case_id": "T08",
+            "cache": "miss",
+            "contract_pass": true,
+            "report": {
+              "amount": null,
+              "score": null,
+              "country": "unknown",
+              "action": "abstain"
+            },
+            "calls": 0
+          },
+          {
+            "case_id": "T09",
+            "cache": "miss",
+            "contract_pass": true,
+            "report": {
+              "amount": 450,
+              "score": 0.9,
+              "country": "unknown",
+              "action": "review"
+            },
+            "calls": 1
+          },
+          {
+            "case_id": "T10",
+            "cache": "miss",
+            "contract_pass": true,
+            "report": {
+              "amount": null,
+              "score": null,
+              "country": "unknown",
+              "action": "abstain"
+            },
+            "calls": 0
+          }
+        ],
+        "contracts_passed": 9,
+        "llm_calls": 7,
+        "cache": {
+          "enabled": true,
+          "entries": 9,
+          "hits": 0,
+          "misses": 10,
+          "hit_rate": 0.0,
+          "max_entries": 256,
+          "ttl_s": 3600
+        }
+      },
+      {
+        "pass": 2,
+        "seconds": 1.383758999989368,
+        "results": [
+          {
+            "case_id": "T01",
+            "cache": "hit",
+            "contract_pass": true,
+            "report": {
+              "amount": 25,
+              "score": 0.1,
+              "country": "unknown",
+              "action": "abstain"
+            },
+            "calls": 0
+          },
+          {
+            "case_id": "T02",
+            "cache": "hit",
+            "contract_pass": true,
+            "report": {
+              "amount": 1200,
+              "score": 0.95,
+              "country": "unknown",
+              "action": "review"
+            },
+            "calls": 0
+          },
+          {
+            "case_id": "T03",
+            "cache": "miss",
+            "contract_pass": false,
+            "report": {
+              "amount": 0,
+              "score": 0.7,
+              "country": "unknown",
+              "action": "abstain"
+            },
+            "calls": 1
+          },
+          {
+            "case_id": "T04",
+            "cache": "hit",
+            "contract_pass": true,
+            "report": {
+              "amount": 79.99,
+              "score": 0.4,
+              "country": "unknown",
+              "action": "abstain"
+            },
+            "calls": 0
+          },
+          {
+            "case_id": "T05",
+            "cache": "hit",
+            "contract_pass": true,
+            "report": {
+              "amount": 9999.99,
+              "score": 0.999,
+              "country": "FR",
+              "action": "review"
+            },
+            "calls": 0
+          },
+          {
+            "case_id": "T06",
+            "cache": "hit",
+            "contract_pass": true,
+            "report": {
+              "amount": 0.01,
+              "score": 0.81,
+              "country": "unknown",
+              "action": "review"
+            },
+            "calls": 0
+          },
+          {
+            "case_id": "T07",
+            "cache": "hit",
+            "contract_pass": true,
+            "report": {
+              "amount": null,
+              "score": null,
+              "country": "unknown",
+              "action": "abstain"
+            },
+            "calls": 0
+          },
+          {
+            "case_id": "T08",
+            "cache": "hit",
+            "contract_pass": true,
+            "report": {
+              "amount": null,
+              "score": null,
+              "country": "unknown",
+              "action": "abstain"
+            },
+            "calls": 0
+          },
+          {
+            "case_id": "T09",
+            "cache": "hit",
+            "contract_pass": true,
+            "report": {
+              "amount": 450,
+              "score": 0.9,
+              "country": "unknown",
+              "action": "review"
+            },
+            "calls": 0
+          },
+          {
+            "case_id": "T10",
+            "cache": "hit",
+            "contract_pass": true,
+            "report": {
+              "amount": null,
+              "score": null,
+              "country": "unknown",
+              "action": "abstain"
+            },
+            "calls": 0
+          }
+        ],
+        "contracts_passed": 9,
+        "llm_calls": 1,
+        "cache": {
+          "enabled": true,
+          "entries": 9,
+          "hits": 9,
+          "misses": 11,
+          "hit_rate": 0.45,
+          "max_entries": 256,
+          "ttl_s": 3600
+        }
+      }
+    ],
+    "validated_reports_identical": true,
+    "quality_not_degraded": true
+  },
+  "worker_restarts": [
+    {
+      "before": "cascade",
+      "case_id": "T03",
+      "role": "verifier",
+      "timestamp_utc": "2026-12-17T19:49:33.465322+00:00"
+    },
+    {
+      "before": "cascade",
+      "case_id": "T04",
+      "role": "verifier",
+      "timestamp_utc": "2026-12-17T19:50:24.802693+00:00"
+    }
+  ],
+  "previous_run": "quality_run1_incident.json : timeout writer sans relance, conservé comme incident"
+}

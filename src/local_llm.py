@@ -23,11 +23,17 @@ class LocalLLM:
     def __init__(self, role):
         config = json.loads((ROOT / 'configs/llm_models.json').read_text())[role]
         self.config = config
+        self.runtime = json.loads((ROOT / 'configs/inference_runtime.json').read_text())
+        if self.runtime['attention_implementation'] not in {'eager', 'sdpa'}:
+            raise ValueError('unsupported_attention_implementation')
+        if not 1 <= self.runtime['cpu_threads'] <= 8:
+            raise ValueError('invalid_cpu_thread_limit')
+        torch.set_num_threads(self.runtime['cpu_threads'])
         path = ROOT / config['local_path']
         start = time.perf_counter()
         self.tokenizer = AutoTokenizer.from_pretrained(path, local_files_only=True, trust_remote_code=False)
         self.model = AutoModelForCausalLM.from_pretrained(path, local_files_only=True, trust_remote_code=False,
-                                                         dtype=torch.float32, attn_implementation='eager')
+                                                         dtype=torch.float32, attn_implementation=self.runtime['attention_implementation'])
         self.model.eval()
         self.load_seconds = time.perf_counter() - start
 
@@ -39,10 +45,12 @@ class LocalLLM:
         length = inputs['input_ids'].shape[1]
         start = time.perf_counter()
         with torch.inference_mode():
-            output = self.model.generate(**inputs, max_new_tokens=100, do_sample=False,
+            output = self.model.generate(**inputs, max_new_tokens=self.runtime['max_new_tokens'], do_sample=False,
                                           pad_token_id=self.tokenizer.eos_token_id)
         elapsed = time.perf_counter() - start
         text = self.tokenizer.decode(output[0, length:], skip_special_tokens=True)
         return dict(text=text, seconds=elapsed, input_tokens=length, output_tokens=output.shape[1]-length,
                     model_id=self.config['model_id'], revision=self.config['revision'],
-                    prompt_sha256=hashlib.sha256(system_prompt.encode()).hexdigest(), max_new_tokens=100, decoding='greedy', device='cpu', dtype='float32')
+                    prompt_sha256=hashlib.sha256(system_prompt.encode()).hexdigest(), max_new_tokens=self.runtime['max_new_tokens'],
+                    decoding='greedy', device='cpu', dtype='float32', attention_implementation=self.runtime['attention_implementation'],
+                    cpu_threads=self.runtime['cpu_threads'])

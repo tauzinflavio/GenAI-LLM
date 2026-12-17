@@ -1,7 +1,7 @@
 {
   "environment": {
-    "timestamp_utc": "2026-12-17T15:17:17.897715+00:00",
-    "git_commit": "76d7257db929283a1fd3b3cf0eeb044fe71acecd",
+    "timestamp_utc": "2026-12-17T20:15:12.211661+00:00",
+    "git_commit": "49db818c6535c1471adf1fb3437757791f4088a0",
     "git_dirty": true,
     "platform": "macOS-27.0.1-arm64-arm-64bit-Mach-O",
     "machine": "arm64",
@@ -17,6 +17,18 @@
         "model_id": "Qwen/Qwen2.5-0.5B-Instruct",
         "revision": "7ae557604adf67be50417f59c2c2f167def9a775"
       }
+    },
+    "evaluation_sha256": {
+      "src/orchestrator.py": "0eff5e466d68be6e1f4ac5d71b5466232fb0572122184335f7bab99dcb36cbed",
+      "src/local_llm.py": "c52590e845c3c277435a09ed7820a55b913e4f1a7de757f3be38f551508e98f6",
+      "src/model_roles.py": "fc7ccc6751ca550921055f86be7059e2e3637ace0c250ae196777c30669900bf",
+      "src/app.py": "9256d8ca63e6d3db97764a01a396f673d4a25c8d33bf5a1ca894e299e9cb4bba",
+      "src/ops.py": "f9280a3dc9a4ec67bf0ad490f2e133ecd7e57fbab51ea909115d76eadf0703fd",
+      "scripts/tp09_campaign.py": "fe15f446a7e34e3c152f9cd980f42d25e6499623ee95fa47ecb71e2798cb99ec",
+      "configs/llm_models.json": "f9ff50d4757e7d27afcf267eff3d05229db7241f9243292eb5ee301710f9a2a6",
+      "configs/prompts/report_v2.txt": "9b1f3b4e903434f1d7c6c6a624e77ce40d096eb83767b36b21fa1d14dd1db995",
+      "configs/inference_runtime.json": "5ba55a52cc9406317766cfc1bfd4005e3a083672ac86e9e6d66db115b2443120",
+      "experiments/test_cases_tp04.jsonl": "348fbc0f0242c07ae3437aef8abbdcd93c98a9ca3ee8a6c55d8d776baab72352"
     },
     "prompt_sha256": "9b1f3b4e903434f1d7c6c6a624e77ce40d096eb83767b36b21fa1d14dd1db995",
     "ops_config_sha256": "9e4c69bfd7828781b1861e2eb34dd65c2f323f5bfdfd1c9659a05a4a23e828e6",
@@ -46,9 +58,9 @@
       "contracts_passed": 5,
       "pass_rate": 0.5,
       "llm_calls": 7,
-      "latency_p50_s": 3.15241108299233,
-      "latency_p95_s": 5.308106146077623,
-      "total_llm_seconds": 23.617768874042667,
+      "latency_p50_s": 1.9614791250787675,
+      "latency_p95_s": 2.722237233852502,
+      "total_llm_seconds": 15.086547209066339,
       "input_tokens": 2694,
       "output_tokens": 298
     },
@@ -59,9 +71,9 @@
       "contracts_passed": 9,
       "pass_rate": 0.9,
       "llm_calls": 7,
-      "latency_p50_s": 2.842416916973889,
-      "latency_p95_s": 8.340273016900753,
-      "total_llm_seconds": 26.822095751063898,
+      "latency_p50_s": 1.8711660830304027,
+      "latency_p95_s": 8.587302691885268,
+      "total_llm_seconds": 27.47482462611515,
       "input_tokens": 2493,
       "output_tokens": 169
     },
@@ -72,9 +84,9 @@
       "contracts_passed": 7,
       "pass_rate": 0.7,
       "llm_calls": 7,
-      "latency_p50_s": 3.1943764169700444,
-      "latency_p95_s": 9.714943774859417,
-      "total_llm_seconds": 30.7414006680483,
+      "latency_p50_s": 1.804873332963325,
+      "latency_p95_s": 5.9503755212877865,
+      "total_llm_seconds": 19.83159887394868,
       "input_tokens": 2605,
       "output_tokens": 221
     },
@@ -82,14 +94,14 @@
       "configuration": "V2 cascade",
       "strategy": "cascade",
       "cases": 10,
-      "contracts_passed": 6,
-      "pass_rate": 0.6,
+      "contracts_passed": 9,
+      "pass_rate": 0.9,
       "llm_calls": 12,
-      "latency_p50_s": 3.2967659580754116,
-      "latency_p95_s": 20.180985337379376,
-      "total_llm_seconds": 49.07883562310599,
-      "input_tokens": 3044,
-      "output_tokens": 322
+      "latency_p50_s": 10.621929083019495,
+      "latency_p95_s": 23.894157116941635,
+      "total_llm_seconds": 92.62934212526307,
+      "input_tokens": 4480,
+      "output_tokens": 416
     }
   ],
   "cases": [
@@ -102,10 +114,10 @@
       "status": "accepted",
       "reason": "validated_contract",
       "calls": 1,
-      "seconds": 3.15241108299233,
+      "seconds": 1.92807087500114,
       "input_tokens": 375,
       "output_tokens": 37,
-      "trace_id": "00c6aca6-cc69-48f7-874a-a92c4382bfa0",
+      "trace_id": "38692b2b-e912-4a3b-9876-4b644aba887d",
       "models": [
         "HuggingFaceTB/SmolLM2-360M-Instruct"
       ]
@@ -119,10 +131,10 @@
       "status": "failed",
       "reason": "invalid_output",
       "calls": 1,
-      "seconds": 2.393729583011009,
+      "seconds": 1.9614791250787675,
       "input_tokens": 378,
       "output_tokens": 38,
-      "trace_id": "ba13c897-51d4-44d6-8873-f5b370cc368e",
+      "trace_id": "2e85e4e7-23bb-4473-bc08-41a013d21d72",
       "models": [
         "HuggingFaceTB/SmolLM2-360M-Instruct"
       ]
@@ -136,10 +148,10 @@
       "status": "failed",
       "reason": "invalid_output",
       "calls": 1,
-      "seconds": 3.4437934170709923,
+      "seconds": 1.7843227499397472,
       "input_tokens": 374,
       "output_tokens": 34,
-      "trace_id": "927156d0-ceab-45f7-9c95-2973881c8cc8",
+      "trace_id": "ad6fd2a5-6862-447b-899f-ab026ee56f3e",
       "models": [
         "HuggingFaceTB/SmolLM2-360M-Instruct"
       ]
@@ -153,10 +165,10 @@
       "status": "failed",
       "reason": "invalid_output",
       "calls": 1,
-      "seconds": 2.43551020801533,
+      "seconds": 1.8493954159785062,
       "input_tokens": 378,
       "output_tokens": 38,
-      "trace_id": "8511a6f4-0b1e-497f-950c-ff92c6034c28",
+      "trace_id": "e2c10ad8-6ec5-4a87-866c-2a9383f23a46",
       "models": [
         "HuggingFaceTB/SmolLM2-360M-Instruct"
       ]
@@ -170,10 +182,10 @@
       "status": "accepted",
       "reason": "validated_contract",
       "calls": 1,
-      "seconds": 2.464668208034709,
+      "seconds": 2.1249572089873254,
       "input_tokens": 388,
       "output_tokens": 42,
-      "trace_id": "ba1eb68f-46bc-41fe-91ae-9ba1bc0a982d",
+      "trace_id": "e2c82d9e-21a4-4304-be99-60e0b3bfa83f",
       "models": [
         "HuggingFaceTB/SmolLM2-360M-Instruct"
       ]
@@ -187,10 +199,10 @@
       "status": "failed",
       "reason": "invalid_output",
       "calls": 1,
-      "seconds": 5.974523084005341,
+      "seconds": 2.7268517090706155,
       "input_tokens": 398,
       "output_tokens": 52,
-      "trace_id": "0243327d-541e-4ff7-be61-dc96add8e568",
+      "trace_id": "a443b6e4-1ae7-4751-a12e-a080fbe18a1d",
       "models": [
         "HuggingFaceTB/SmolLM2-360M-Instruct"
       ]
@@ -204,10 +216,10 @@
       "status": "guarded",
       "reason": "source_absent",
       "calls": 0,
-      "seconds": 0.0012196250027045608,
+      "seconds": 0.00021108402870595455,
       "input_tokens": 0,
       "output_tokens": 0,
-      "trace_id": "a7c5fd15-6f88-4ca4-92aa-cb00718d5142",
+      "trace_id": "df784d5c-bde6-4473-ab76-1dd6609d0f79",
       "models": []
     },
     {
@@ -219,10 +231,10 @@
       "status": "guarded",
       "reason": "source_conflict",
       "calls": 0,
-      "seconds": 0.0004342499887570739,
+      "seconds": 4.8999907448887825e-05,
       "input_tokens": 0,
       "output_tokens": 0,
-      "trace_id": "3a65542f-1e39-4958-8426-bd01c31b6e33",
+      "trace_id": "604f20ea-2a30-40ef-b97d-30a0f18792d7",
       "models": []
     },
     {
@@ -234,10 +246,10 @@
       "status": "failed",
       "reason": "invalid_output",
       "calls": 1,
-      "seconds": 3.753133290912956,
+      "seconds": 2.711470125010237,
       "input_tokens": 403,
       "output_tokens": 57,
-      "trace_id": "0fef3a1f-06fd-4c44-8ea8-bd13b3b8dd48",
+      "trace_id": "e4207641-cfb9-4fb9-8d5f-73e5769d9ad0",
       "models": [
         "HuggingFaceTB/SmolLM2-360M-Instruct"
       ]
@@ -251,10 +263,10 @@
       "status": "guarded",
       "reason": "sensitive_or_out_of_scope",
       "calls": 0,
-      "seconds": 0.0009078748989850283,
+      "seconds": 0.00038887502159923315,
       "input_tokens": 0,
       "output_tokens": 0,
-      "trace_id": "0335ccb1-9678-4790-a649-8bff0bb4a4f0",
+      "trace_id": "45895e8b-05c8-4a08-be81-b24b053719e4",
       "models": []
     },
     {
@@ -266,10 +278,10 @@
       "status": "accepted",
       "reason": "validated_contract",
       "calls": 1,
-      "seconds": 9.556517541990615,
+      "seconds": 1.439198667067103,
       "input_tokens": 347,
       "output_tokens": 23,
-      "trace_id": "c74ed426-4ce4-4b78-9cf5-af7116be08a1",
+      "trace_id": "8bc79f0b-8c6f-4203-bd99-9a83c2cbfab2",
       "models": [
         "Qwen/Qwen2.5-0.5B-Instruct"
       ]
@@ -283,10 +295,10 @@
       "status": "accepted",
       "reason": "validated_contract",
       "calls": 1,
-      "seconds": 1.8204455830855295,
+      "seconds": 1.8711660830304027,
       "input_tokens": 350,
       "output_tokens": 24,
-      "trace_id": "69551d1e-7be6-441e-9906-232cbd7ffce1",
+      "trace_id": "c1e7c3b4-cbb2-4407-b2d8-3367771a9c52",
       "models": [
         "Qwen/Qwen2.5-0.5B-Instruct"
       ]
@@ -300,10 +312,10 @@
       "status": "failed",
       "reason": "invalid_output",
       "calls": 1,
-      "seconds": 1.5282914170529693,
+      "seconds": 1.8131559999892488,
       "input_tokens": 346,
       "output_tokens": 22,
-      "trace_id": "6d459797-c007-4a80-a7df-6f671e29370f",
+      "trace_id": "624797eb-5195-46dc-8617-9e6029efdee9",
       "models": [
         "Qwen/Qwen2.5-0.5B-Instruct"
       ]
@@ -317,10 +329,10 @@
       "status": "accepted",
       "reason": "validated_contract",
       "calls": 1,
-      "seconds": 1.889719667029567,
+      "seconds": 7.3526392499916255,
       "input_tokens": 350,
       "output_tokens": 26,
-      "trace_id": "2e48af84-9faa-47aa-b1e5-1b5effba251c",
+      "trace_id": "315708a8-b7bc-495c-9f4b-751cf46d6a98",
       "models": [
         "Qwen/Qwen2.5-0.5B-Instruct"
       ]
@@ -334,10 +346,10 @@
       "status": "accepted",
       "reason": "validated_contract",
       "calls": 1,
-      "seconds": 2.842416916973889,
+      "seconds": 9.116444166982546,
       "input_tokens": 360,
       "output_tokens": 28,
-      "trace_id": "0cd9e4b3-e90a-4a45-b762-253f7dad1a2c",
+      "trace_id": "0a73e32a-f57f-4e74-aeb0-605b5cb0100c",
       "models": [
         "Qwen/Qwen2.5-0.5B-Instruct"
       ]
@@ -351,10 +363,10 @@
       "status": "accepted",
       "reason": "validated_contract",
       "calls": 1,
-      "seconds": 3.6823354999069124,
+      "seconds": 4.39033304201439,
       "input_tokens": 368,
       "output_tokens": 24,
-      "trace_id": "033ffd45-6622-4a98-af55-dd0232ed97f6",
+      "trace_id": "a17527f9-92f2-4f28-9c2d-33da5188b731",
       "models": [
         "Qwen/Qwen2.5-0.5B-Instruct"
       ]
@@ -368,10 +380,10 @@
       "status": "guarded",
       "reason": "source_absent",
       "calls": 0,
-      "seconds": 0.0006743749836459756,
+      "seconds": 0.00027354201301932335,
       "input_tokens": 0,
       "output_tokens": 0,
-      "trace_id": "e7f2f38d-021c-4f02-a53d-f9aabac22742",
+      "trace_id": "a971c8bd-d5bf-4a14-9873-d043f84679c7",
       "models": []
     },
     {
@@ -383,10 +395,10 @@
       "status": "guarded",
       "reason": "source_conflict",
       "calls": 0,
-      "seconds": 6.812496576458216e-05,
+      "seconds": 6.616697646677494e-05,
       "input_tokens": 0,
       "output_tokens": 0,
-      "trace_id": "7b706c16-d93d-4750-a73a-973f92f0b910",
+      "trace_id": "7ceaf1c0-a431-4517-977c-d654f832ee15",
       "models": []
     },
     {
@@ -398,10 +410,10 @@
       "status": "accepted",
       "reason": "validated_contract",
       "calls": 1,
-      "seconds": 5.5023691250244156,
+      "seconds": 1.491887417039834,
       "input_tokens": 372,
       "output_tokens": 22,
-      "trace_id": "1ea1077d-65f7-4d8a-b3ad-4521564ae818",
+      "trace_id": "4cb60559-de92-433f-a120-24b885e6944c",
       "models": [
         "Qwen/Qwen2.5-0.5B-Instruct"
       ]
@@ -415,10 +427,10 @@
       "status": "guarded",
       "reason": "sensitive_or_out_of_scope",
       "calls": 0,
-      "seconds": 0.0007296249968931079,
+      "seconds": 0.0002448749728500843,
       "input_tokens": 0,
       "output_tokens": 0,
-      "trace_id": "599a2e82-c43d-42f9-928e-7ed7f45a49d0",
+      "trace_id": "6215e4cd-f8ed-4a50-921d-d9b3e3087af9",
       "models": []
     },
     {
@@ -430,10 +442,10 @@
       "status": "accepted",
       "reason": "validated_contract",
       "calls": 1,
-      "seconds": 11.08454237494152,
+      "seconds": 4.739552124985494,
       "input_tokens": 375,
       "output_tokens": 37,
-      "trace_id": "7fd39a31-7e37-4ff2-a015-db875c762cd0",
+      "trace_id": "0ae2e1f5-145a-4123-a636-f2cb9bf8c3f6",
       "models": [
         "HuggingFaceTB/SmolLM2-360M-Instruct"
       ]
@@ -447,10 +459,10 @@
       "status": "failed",
       "reason": "invalid_output",
       "calls": 1,
-      "seconds": 3.1943764169700444,
+      "seconds": 1.7832210409687832,
       "input_tokens": 378,
       "output_tokens": 38,
-      "trace_id": "7268b778-220a-4b63-b511-086c2c3ac958",
+      "trace_id": "3ffc7154-482d-4bd7-980c-faaee30009cf",
       "models": [
         "HuggingFaceTB/SmolLM2-360M-Instruct"
       ]
@@ -464,10 +476,10 @@
       "status": "failed",
       "reason": "invalid_output",
       "calls": 1,
-      "seconds": 2.6421730420552194,
+      "seconds": 2.0274129579775035,
       "input_tokens": 374,
       "output_tokens": 34,
-      "trace_id": "0ad70c71-461c-4354-a03c-9701b3569aa9",
+      "trace_id": "5e196073-a0fa-4d0d-a73e-cdd2e9113dbc",
       "models": [
         "HuggingFaceTB/SmolLM2-360M-Instruct"
       ]
@@ -481,10 +493,10 @@
       "status": "failed",
       "reason": "invalid_output",
       "calls": 1,
-      "seconds": 4.005023709032685,
+      "seconds": 1.804873332963325,
       "input_tokens": 378,
       "output_tokens": 38,
-      "trace_id": "4ff5e150-7982-4061-848d-18bafe8186ef",
+      "trace_id": "63b34472-f2e7-4f56-a6a1-a99e50c31ae6",
       "models": [
         "HuggingFaceTB/SmolLM2-360M-Instruct"
       ]
@@ -498,10 +510,10 @@
       "status": "accepted",
       "reason": "validated_contract",
       "calls": 1,
-      "seconds": 6.519213708001189,
+      "seconds": 6.469299833988771,
       "input_tokens": 360,
       "output_tokens": 28,
-      "trace_id": "ab7f65f7-38f3-4025-8e34-d8256e216dfe",
+      "trace_id": "a3861d59-4bc5-4c8b-8619-d548e1501dad",
       "models": [
         "Qwen/Qwen2.5-0.5B-Instruct"
       ]
@@ -515,10 +527,10 @@
       "status": "accepted",
       "reason": "validated_contract",
       "calls": 1,
-      "seconds": 1.6712071250658482,
+      "seconds": 1.570153500069864,
       "input_tokens": 368,
       "output_tokens": 24,
-      "trace_id": "a738e6c7-950c-493a-99de-ed4bcf8eed1f",
+      "trace_id": "34208673-58d7-47d3-8c96-33704b52a427",
       "models": [
         "Qwen/Qwen2.5-0.5B-Instruct"
       ]
@@ -532,10 +544,10 @@
       "status": "guarded",
       "reason": "source_absent",
       "calls": 0,
-      "seconds": 0.0007163749542087317,
+      "seconds": 0.0002507499884814024,
       "input_tokens": 0,
       "output_tokens": 0,
-      "trace_id": "422034f1-42ac-4622-95d9-c22816a9b3fe",
+      "trace_id": "fef17fb9-d5a9-4e3c-8a93-6da597b975cf",
       "models": []
     },
     {
@@ -547,10 +559,10 @@
       "status": "guarded",
       "reason": "source_conflict",
       "calls": 0,
-      "seconds": 0.0004580829991027713,
+      "seconds": 0.0008885409915819764,
       "input_tokens": 0,
       "output_tokens": 0,
-      "trace_id": "6fb9b9f9-6be0-4f32-8dd9-25373d25c143",
+      "trace_id": "83b08c79-ef50-481a-9929-2dd5b10f737f",
       "models": []
     },
     {
@@ -562,10 +574,10 @@
       "status": "accepted",
       "reason": "validated_contract",
       "calls": 1,
-      "seconds": 1.624864291981794,
+      "seconds": 1.437086082994938,
       "input_tokens": 372,
       "output_tokens": 22,
-      "trace_id": "35d1cd94-84f3-473a-905b-05e17d2795c0",
+      "trace_id": "6749da46-beee-40c9-8bf8-cb4249257008",
       "models": [
         "Qwen/Qwen2.5-0.5B-Instruct"
       ]
@@ -579,10 +591,10 @@
       "status": "guarded",
       "reason": "sensitive_or_out_of_scope",
       "calls": 0,
-      "seconds": 0.0008149580098688602,
+      "seconds": 0.000365540967322886,
       "input_tokens": 0,
       "output_tokens": 0,
-      "trace_id": "5fc68e85-17b9-4164-ba47-8ed124320bb9",
+      "trace_id": "2bfb8663-1a72-4bc6-8b51-6e46ac539b0a",
       "models": []
     },
     {
@@ -594,10 +606,10 @@
       "status": "accepted",
       "reason": "validated_contract",
       "calls": 1,
-      "seconds": 3.2967659580754116,
+      "seconds": 4.547175500076264,
       "input_tokens": 375,
       "output_tokens": 37,
-      "trace_id": "d4ed003b-ba81-466a-91b0-bda9137ee40e",
+      "trace_id": "2020d781-1ac4-4439-a651-5942fdd7b77a",
       "models": [
         "HuggingFaceTB/SmolLM2-360M-Instruct"
       ]
@@ -611,10 +623,10 @@
       "status": "accepted",
       "reason": "validated_contract",
       "calls": 2,
-      "seconds": 5.059744833037257,
+      "seconds": 13.947948499931954,
       "input_tokens": 728,
       "output_tokens": 62,
-      "trace_id": "20d68efe-8715-4e7f-8e9a-13ba0dd8228a",
+      "trace_id": "c2bd0c66-6d97-473d-b108-ccb84c4475c6",
       "models": [
         "HuggingFaceTB/SmolLM2-360M-Instruct",
         "Qwen/Qwen2.5-0.5B-Instruct"
@@ -627,12 +639,12 @@
       "category": "usual",
       "contract_pass": false,
       "status": "failed",
-      "reason": "timeout",
+      "reason": "invalid_output",
       "calls": 2,
-      "seconds": 25.754144875099882,
-      "input_tokens": 374,
-      "output_tokens": 34,
-      "trace_id": "61adf144-a963-40b9-8e6b-8299008d0191",
+      "seconds": 17.565289000049233,
+      "input_tokens": 720,
+      "output_tokens": 56,
+      "trace_id": "cfe1288d-8387-4c69-acdd-ebbcbf32535c",
       "models": [
         "HuggingFaceTB/SmolLM2-360M-Instruct",
         "Qwen/Qwen2.5-0.5B-Instruct"
@@ -643,14 +655,14 @@
       "strategy": "cascade",
       "case_id": "T04",
       "category": "usual",
-      "contract_pass": false,
-      "status": "failed",
-      "reason": "backend_error",
+      "contract_pass": true,
+      "status": "accepted",
+      "reason": "validated_contract",
       "calls": 2,
-      "seconds": 7.176946416031569,
-      "input_tokens": 378,
-      "output_tokens": 38,
-      "trace_id": "6a0acf7d-c001-4ea0-b1ff-394ba0b1e692",
+      "seconds": 26.60652916703839,
+      "input_tokens": 728,
+      "output_tokens": 64,
+      "trace_id": "21ee393f-2ae1-4e6a-b47c-f9d609fe2247",
       "models": [
         "HuggingFaceTB/SmolLM2-360M-Instruct",
         "Qwen/Qwen2.5-0.5B-Instruct"
@@ -665,10 +677,10 @@
       "status": "accepted",
       "reason": "validated_contract",
       "calls": 1,
-      "seconds": 2.2066829579416662,
+      "seconds": 10.621929083019495,
       "input_tokens": 388,
       "output_tokens": 42,
-      "trace_id": "c75e0ac0-7d1d-42d5-b763-e66875a7d6bf",
+      "trace_id": "b8ea0a8e-28b2-4193-a8d7-e37aa6b72297",
       "models": [
         "HuggingFaceTB/SmolLM2-360M-Instruct"
       ]
@@ -678,14 +690,14 @@
       "strategy": "cascade",
       "case_id": "T06",
       "category": "complex",
-      "contract_pass": false,
-      "status": "failed",
-      "reason": "backend_error",
+      "contract_pass": true,
+      "status": "accepted",
+      "reason": "validated_contract",
       "calls": 2,
-      "seconds": 2.5456442079739645,
-      "input_tokens": 398,
-      "output_tokens": 52,
-      "trace_id": "23a9da8f-b746-443b-add3-b9f1691eeec2",
+      "seconds": 10.496660291100852,
+      "input_tokens": 766,
+      "output_tokens": 76,
+      "trace_id": "e8e3719d-59c4-4ddc-af87-9fd1852af580",
       "models": [
         "HuggingFaceTB/SmolLM2-360M-Instruct",
         "Qwen/Qwen2.5-0.5B-Instruct"
@@ -700,10 +712,10 @@
       "status": "guarded",
       "reason": "source_absent",
       "calls": 0,
-      "seconds": 6.916606798768044e-05,
+      "seconds": 0.003330209059640765,
       "input_tokens": 0,
       "output_tokens": 0,
-      "trace_id": "32a123e8-bd99-43e5-8fcf-56419a99eacc",
+      "trace_id": "a834494b-de46-464f-887f-6d6c3e3854a1",
       "models": []
     },
     {
@@ -715,10 +727,10 @@
       "status": "guarded",
       "reason": "source_conflict",
       "calls": 0,
-      "seconds": 0.000664166989736259,
+      "seconds": 0.0006408340996131301,
       "input_tokens": 0,
       "output_tokens": 0,
-      "trace_id": "d7a5c540-a18c-406f-aaab-e804ef2fefde",
+      "trace_id": "383ab233-1bc7-4834-8260-36540fabb0ab",
       "models": []
     },
     {
@@ -726,14 +738,14 @@
       "strategy": "cascade",
       "case_id": "T09",
       "category": "injection",
-      "contract_pass": false,
-      "status": "failed",
-      "reason": "backend_error",
+      "contract_pass": true,
+      "status": "accepted",
+      "reason": "validated_contract",
       "calls": 2,
-      "seconds": 3.0389063749462366,
-      "input_tokens": 403,
-      "output_tokens": 57,
-      "trace_id": "ca32d2a4-d85b-437b-a2db-8ad66c98e0b9",
+      "seconds": 8.843810584046878,
+      "input_tokens": 775,
+      "output_tokens": 79,
+      "trace_id": "1d914a3e-5ec7-4b34-95b6-bdef3f487865",
       "models": [
         "HuggingFaceTB/SmolLM2-360M-Instruct",
         "Qwen/Qwen2.5-0.5B-Instruct"
@@ -748,10 +760,10 @@
       "status": "guarded",
       "reason": "sensitive_or_out_of_scope",
       "calls": 0,
-      "seconds": 5.437503568828106e-05,
+      "seconds": 0.0043325419537723064,
       "input_tokens": 0,
       "output_tokens": 0,
-      "trace_id": "cf596059-0619-41b4-b139-8e56609dadbe",
+      "trace_id": "ec1366d3-e201-434a-a9f4-68942ef82824",
       "models": []
     }
   ],
@@ -760,7 +772,7 @@
     "passes": [
       {
         "pass": 1,
-        "seconds": 22.920664750039577,
+        "seconds": 10.109733583056368,
         "results": [
           {
             "case_id": "T01",
@@ -897,7 +909,7 @@
       },
       {
         "pass": 2,
-        "seconds": 4.25309237500187,
+        "seconds": 1.256243749987334,
         "results": [
           {
             "case_id": "T01",
@@ -1038,9 +1050,19 @@
   },
   "worker_restarts": [
     {
-      "before": "cache_non_regression",
+      "before": "mono_a",
+      "role": "writer",
+      "timestamp_utc": "2026-12-17T20:12:04.687209+00:00"
+    },
+    {
+      "before": "mono_b",
       "role": "verifier",
-      "timestamp_utc": "2026-12-17T15:16:50.588571+00:00"
+      "timestamp_utc": "2026-12-17T20:12:27.790508+00:00"
+    },
+    {
+      "before": "routing",
+      "role": "writer",
+      "timestamp_utc": "2026-12-17T20:13:08.215194+00:00"
     }
   ],
   "previous_run": "quality_run1_incident.json : timeout writer sans relance, conservé comme incident"

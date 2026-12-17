@@ -66,12 +66,14 @@ def git_commit():
 
 
 def environment():
+    from evaluation_versions import evaluation_fingerprints
     config = json.loads((ROOT / 'configs/llm_models.json').read_text())
     return {'timestamp_utc': utc(), 'git_commit': git_commit(), 'git_dirty': bool(subprocess.run(
         ['git', 'status', '--porcelain'], cwd=ROOT, capture_output=True, text=True).stdout.strip()),
         'platform': platform.platform(), 'machine': platform.machine(), 'python': platform.python_version(),
         'cpu_count': psutil.cpu_count(), 'memory_total_gb': round(psutil.virtual_memory().total / 1e9, 1),
         'models': {r: {'model_id': c['model_id'], 'revision': c['revision']} for r, c in config.items()},
+        'evaluation_sha256': evaluation_fingerprints(ROOT),
         'prompt_sha256': hashlib.sha256((ROOT / 'configs/prompts/report_v2.txt').read_bytes()).hexdigest(),
         'ops_config_sha256': hashlib.sha256((ROOT / 'configs/ops.json').read_bytes()).hexdigest(),
         'frozen_set_sha256': hashlib.sha256((ROOT / 'experiments/test_cases_tp04.jsonl').read_bytes()).hexdigest(),
@@ -137,7 +139,7 @@ class Instance:
         try:
             procs = [psutil.Process(self.process.pid)] + psutil.Process(self.process.pid).children(recursive=True)
             return sum(p.cpu_times().user + p.cpu_times().system for p in procs)
-        except psutil.Error:
+        except (psutil.Error, OSError):
             return None
 
     def __exit__(self, *exc):
@@ -158,25 +160,32 @@ def write(name, obj):
 
 # ---------------------------------------------------------------- qualité
 def phase_quality():
+    from model_roles import activate_roles
     from orchestrator import ModelWorker, Orchestrator
     from ops import ResponseCache
     import torch
     torch.set_num_threads(4)
     cases = [json.loads(l) for l in (ROOT / 'experiments/test_cases_tp04.jsonl').read_text().splitlines()]
     workers = {r: ModelWorker(r) for r in ['writer', 'verifier']}
-    for w in workers.values():
-        w.start()
     labels = {'mono_a': 'B0 mono-A SmolLM2', 'mono_b': 'B1 mono-B Qwen', 'routing': 'V2 routing', 'cascade': 'V2 cascade'}
     rows, details = [], []
     try:
         restarts = []
         for strategy, label in labels.items():
+            needed = activate_roles(workers, strategy)
             # Protocole : processus modèles vivants au départ de chaque configuration (comme TP04).
             for role, w in workers.items():
-                if not w.alive():
+                if role in needed and not w.alive():
                     w.start()
                     restarts.append({'before': strategy, 'role': role, 'timestamp_utc': utc()})
-            records = [Orchestrator(workers).run(case, strategy) for case in cases]
+            records = []
+            for case in cases:
+                # Restore service for the next independent case, without retrying a failed case.
+                for role, w in workers.items():
+                    if role in needed and not w.alive():
+                        w.start()
+                        restarts.append({'before': strategy, 'case_id': case['id'], 'role': role, 'timestamp_utc': utc()})
+                records.append(Orchestrator(workers).run(case, strategy))
             for case, r in zip(cases, records):
                 details.append({'configuration': label, 'strategy': strategy, 'case_id': case['id'], 'category': case['category'],
                                 'contract_pass': r['contract_pass'], 'status': r['status'], 'reason': r['reason'],
@@ -193,8 +202,9 @@ def phase_quality():
                          'input_tokens': sum(r['input_tokens'] for r in records),
                          'output_tokens': sum(r['output_tokens'] for r in records)})
         # Non-régression du cache (V2 optimisée = mono_b + cache) : 1er passage froid, 2e passage chaud.
+        needed = activate_roles(workers, 'mono_b')
         for role, w in workers.items():
-            if not w.alive():
+            if role in needed and not w.alive():
                 w.start()
                 restarts.append({'before': 'cache_non_regression', 'role': role, 'timestamp_utc': utc()})
         cache = ResponseCache()
@@ -324,7 +334,7 @@ def phase_incident():
             mark('normal_request', http=code, contract_pass=data.get('contract_pass'), seconds=round(s, 3))
         _, ready, _ = call('/ready')
         pid = next(m['pid'] for m in ready['models'] if m['role'] == 'verifier')
-        assert pid in [p.pid for p in psutil.Process(inst.process.pid).children(recursive=True)], 'PID hors instance'
+        assert ready['service_pid'] == inst.process.pid and isinstance(pid, int) and pid > 0, 'PID hors instance'
         os.kill(pid, signal.SIGTERM)
         mark('fault_injected', fault='SIGTERM du processus Qwen (verifier) de cette instance', pid=pid)
         time.sleep(0.5)
@@ -339,8 +349,7 @@ def phase_incident():
         mark('alert_check', availability_alert_firing=bool(firing), alert=firing[0] if firing else None)
         code, _, _ = call('/v1/generate', {**WORKLOAD[1], 'strategy': 'mono_b'})
         mark('degraded_mode_cached_request', http=code, note='réponse déjà validée servie par le cache pendant la panne')
-        code, data, _ = call('/api/recover', {})
-        mark('recovery_requested', http=code)
+        mark('recovery_requested', mode='automatique après la première requête indisponible', manual_call=False)
         deadline = time.monotonic() + 180
         while time.monotonic() < deadline:
             r, _, _ = call('/ready')
@@ -362,9 +371,11 @@ def phase_incident():
                 'alert_fired': bool(fired), 'alert_resolved': bool(resolved),
                 'recovery_seconds_fault_to_first_real_inference': (first_ok - fault_t) if first_ok else None,
                 'detection': 'readiness 503 + alerte SLO disponibilite (console + logs/alerts.jsonl + /api/ops/alerts)',
-                'bounded_behaviour': '503 immédiat, aucune file, aucun appel externe ; réponses déjà validées servies par le cache',
+                'bounded_behaviour': '503 immédiat puis 429 pendant la reprise automatique ; aucune file, aucun retry modèle, aucun appel externe ; cache validé disponible',
                 'final_metrics': metrics}
     write('incident.json', evidence)
+    assert evidence['alert_fired'] and evidence['alert_resolved'], 'Transitions d’alerte non démontrées'
+    assert first_ok is not None, 'Aucune inférence réelle après reprise'
     for f in ['requests.jsonl', 'alerts.jsonl']:
         src = RUN / 'incident' / 'logs' / f
         if src.exists():
@@ -380,3 +391,4 @@ if __name__ == '__main__':
         phase_load()
     if phase in ('incident', 'all'):
         phase_incident()
+

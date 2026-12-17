@@ -25,8 +25,8 @@
     "status": "Réalisé ; coût complet/énergie réels ND explicites"
   },
   {
-    "block": "TP08",
-    "evidence": "Service réel, 2charges, panne/reprise, backup, ADR1page",
+    "block": "TP08 / TP09",
+    "evidence": "Service réel, charge, reprise, monitoring, cache, profil CPU et contrôle de qualité lié au code",
     "status": "Réalisé pour POC local ; NO-GO production"
   },
   {
@@ -37,6 +37,6 @@
   {
     "block": "Projet commun",
     "evidence": "UI/API/SQLite, rapports et preuves réunis dans FraudLab",
-    "status": "Prêt pour relecture du groupe ; PPT/soutenance exclus"
+    "status": "Version locale intégrée ; relecture humaine à faire ; présentation reportée"
   }
 ]

@@ -1,4 +1,11 @@
 # TP08 — runbook local
+
+## Version intégrée 0.3.0-rc2
+Le lanceur `Lancer_FraudLab.command` ouvre la version locale sur le port 8785. Le profil de production charge Qwen seul.
+Une panne du modèle déclenche une reprise automatique au prochain accès non caché ; les réponses valides déjà en cache restent disponibles.
+Consulter `/ready?strategy=mono_b` pour le profil recommandé et `/ops` pour les alertes. Si la reprise automatique échoue,
+`POST /api/recover` reste disponible pour une nouvelle tentative manuelle. Le point de repli local vérifié est `rollback-safe-rc1`.
+Les mesures courantes et leurs limites sont dans le rapport final ; les consignes TP08 ci-dessous sont historiques.
 ## Prérequis et lancement
 Python 3.14, environnement installé depuis requirements.txt, artefacts préparés avec python src/prepare_demo.py. Aucun secret API requis. Depuis la racine : FRAUDLAB_SERVING=1 python -m uvicorn app:app --app-dir src --host 127.0.0.1 --port 8782. Attendre la fin du chargement et du warm-up. Consulter /healthz puis /readyz. Versions des modèles dans configs/llm_models.json.
 

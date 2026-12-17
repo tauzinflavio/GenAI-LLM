@@ -1,3 +1,5 @@
+> **Version locale intégrée 0.3.0-rc2** : commencer par [LISEZ_MOI_D_ABORD.md](LISEZ_MOI_D_ABORD.md). Application sur `http://127.0.0.1:8785/`. Les derniers résultats sont dans le rapport actualisé ; les essais historiques restent archivés. Présentation reportée.
+
 # FraudLab — fraude bancaire, diffusion et Multi-LLM
 
 ECE Paris · MSc2 Artificial Intelligence · 2026–2027 · projet fil rouge des modules **Generative AI and Diffusion Models** (J1) et **Multi-LLM Architectures and Eco-Responsible AI** (J2).

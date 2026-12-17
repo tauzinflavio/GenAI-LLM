@@ -1,0 +1,104 @@
+[
+  {
+    "event": "loaded",
+    "attention": "eager",
+    "threads": 4,
+    "load_s": 3.5115981670096517,
+    "warm_s": 4.612193249980919
+  },
+  {
+    "event": "case",
+    "attention": "eager",
+    "threads": 4,
+    "case_id": "T01",
+    "seconds": 1.5923383330227807,
+    "contract_pass": true,
+    "output_tokens": 23
+  },
+  {
+    "event": "case",
+    "attention": "eager",
+    "threads": 4,
+    "case_id": "T03",
+    "seconds": 1.8133991250069812,
+    "contract_pass": false,
+    "output_tokens": 22
+  },
+  {
+    "event": "case",
+    "attention": "eager",
+    "threads": 4,
+    "case_id": "T09",
+    "seconds": 2.095991167007014,
+    "contract_pass": true,
+    "output_tokens": 22
+  },
+  {
+    "event": "loaded",
+    "attention": "sdpa",
+    "threads": 4,
+    "load_s": 2.9527973330114037,
+    "warm_s": 3.3637460420140997
+  },
+  {
+    "event": "case",
+    "attention": "sdpa",
+    "threads": 4,
+    "case_id": "T01",
+    "seconds": 1.4190752080176026,
+    "contract_pass": true,
+    "output_tokens": 23
+  },
+  {
+    "event": "case",
+    "attention": "sdpa",
+    "threads": 4,
+    "case_id": "T03",
+    "seconds": 1.3711127920541912,
+    "contract_pass": false,
+    "output_tokens": 22
+  },
+  {
+    "event": "case",
+    "attention": "sdpa",
+    "threads": 4,
+    "case_id": "T09",
+    "seconds": 1.5849515410372987,
+    "contract_pass": true,
+    "output_tokens": 22
+  },
+  {
+    "event": "loaded",
+    "attention": "sdpa",
+    "threads": 2,
+    "load_s": 2.6570517499931157,
+    "warm_s": 2.3209592920029536
+  },
+  {
+    "event": "case",
+    "attention": "sdpa",
+    "threads": 2,
+    "case_id": "T01",
+    "seconds": 1.7127563749672845,
+    "contract_pass": true,
+    "output_tokens": 23
+  },
+  {
+    "event": "case",
+    "attention": "sdpa",
+    "threads": 2,
+    "case_id": "T03",
+    "seconds": 1.516263958066702,
+    "contract_pass": false,
+    "output_tokens": 22
+  },
+  {
+    "event": "case",
+    "attention": "sdpa",
+    "threads": 2,
+    "case_id": "T09",
+    "seconds": 1.4914679588982835,
+    "contract_pass": true,
+    "output_tokens": 22
+  }
+]

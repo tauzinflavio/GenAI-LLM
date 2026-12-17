@@ -1,0 +1,36 @@
+{
+  "timestamp_utc": "2026-12-17T20:23:57.448414+00:00",
+  "strategy": "blue/green local : une version active à la fois sur le même port ; bascule = arrêt candidate + démarrage stable",
+  "stable_ref": "rollback-safe-rc1",
+  "candidate_ref": "main",
+  "candidate": {
+    "label": "candidate",
+    "commit": "49db818c6535c1471adf1fb3437757791f4088a0",
+    "health_http": 200,
+    "service_version": "0.3.0-rc2",
+    "ready_http": 200,
+    "time_to_ready_s": 14.131224791985005,
+    "inference_http": 200,
+    "contract_pass": true,
+    "trace_id": "ef62173b-d79f-41a8-9f68-6513a606f1f6",
+    "inference_seconds": 5.364693916984834,
+    "observability_endpoint": 200
+  },
+  "rollback_to_stable": {
+    "label": "stable",
+    "commit": "ab26113c74257a372969252b461cfa768f6ea483",
+    "health_http": 200,
+    "service_version": "0.3.0-rc1",
+    "ready_http": 200,
+    "time_to_ready_s": 79.83268795907497,
+    "inference_http": 200,
+    "contract_pass": true,
+    "trace_id": "4be7765c-f6ed-42db-a6b6-e588b1f9dddd",
+    "inference_seconds": 2.8038775000022724,
+    "observability_endpoint": 200
+  },
+  "rollback_seconds_including_model_load": 84.27632687508594,
+  "total_seconds": 104.68521974992473,
+  "rollback_ok": true,
+  "note": "Bascule locale vers le point rc1 avec les premiers correctifs système, extrait par git archive. La copie originale de Claude a échoué au contrôle système et ne sert pas de repli validé. Aucun changement de la branche GitHub."
+}

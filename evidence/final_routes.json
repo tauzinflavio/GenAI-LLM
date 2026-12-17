@@ -1,0 +1,32 @@
+[
+  {
+    "path": "/health",
+    "http_status": 200,
+    "passed": true
+  },
+  {
+    "path": "/ready?strategy=mono_b",
+    "http_status": 200,
+    "passed": true
+  },
+  {
+    "path": "/ready?strategy=cascade",
+    "http_status": 503,
+    "passed": true
+  },
+  {
+    "path": "/ready?strategy=cloud",
+    "http_status": 422,
+    "passed": true
+  },
+  {
+    "path": "/",
+    "http_status": 200,
+    "passed": true
+  },
+  {
+    "path": "/ops",
+    "http_status": 200,
+    "passed": true
+  }
+]

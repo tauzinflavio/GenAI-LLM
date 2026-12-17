@@ -1,0 +1,63 @@
+W1217 20:22:07.814000 40980 torch/distributed/elastic/multiprocessing/redirects.py:35] NOTE: Redirects are currently not supported in MacOs.
+Loading weights:   0%|          | 0/290 [00:00<?, ?it/s]Loading weights:   0%|          | 1/290 [00:00<02:46,  1.73it/s]Loading weights:  41%|████▏     | 120/290 [00:00<00:00, 236.68it/s]Loading weights:  66%|██████▌   | 190/290 [00:01<00:00, 212.25it/s]Loading weights:  82%|████████▏ | 237/290 [00:01<00:00, 191.15it/s]Loading weights:  94%|█████████▍| 272/290 [00:01<00:00, 188.58it/s]Loading weights: 100%|██████████| 290/290 [00:01<00:00, 174.12it/s]
+W1217 20:22:16.479000 40984 torch/distributed/elastic/multiprocessing/redirects.py:35] NOTE: Redirects are currently not supported in MacOs.
+Loading weights:   0%|          | 0/290 [00:00<?, ?it/s]Loading weights:   0%|          | 1/290 [00:02<11:20,  2.35s/it]Loading weights: 100%|██████████| 290/290 [00:02<00:00, 118.89it/s]
+W1217 20:23:15.259000 41021 torch/distributed/elastic/multiprocessing/redirects.py:35] NOTE: Redirects are currently not supported in MacOs.
+Loading weights:   0%|          | 0/290 [00:00<?, ?it/s]Loading weights:   0%|          | 1/290 [00:01<08:54,  1.85s/it]Loading weights: 100%|██████████| 290/290 [00:01<00:00, 153.91it/s]
+[
+ {
+  "configuration": "B0 mono-A SmolLM2",
+  "strategy": "mono_a",
+  "cases": 10,
+  "contracts_passed": 5,
+  "pass_rate": 0.5,
+  "llm_calls": 7,
+  "latency_p50_s": 3.5455425420077518,
+  "latency_p95_s": 7.114554524794219,
+  "total_llm_seconds": 29.796429833048023,
+  "input_tokens": 2694,
+  "output_tokens": 298
+ },
+ {
+  "configuration": "B1 mono-B Qwen",
+  "strategy": "mono_b",
+  "cases": 10,
+  "contracts_passed": 3,
+  "pass_rate": 0.3,
+  "llm_calls": 7,
+  "latency_p50_s": 0.0008194170659407973,
+  "latency_p95_s": 14.117303720617187,
+  "total_llm_seconds": 20.173233792069368,
+  "input_tokens": 0,
+  "output_tokens": 0
+ },
+ {
+  "configuration": "V2 routing",
+  "strategy": "routing",
+  "cases": 10,
+  "contracts_passed": 7,
+  "pass_rate": 0.7,
+  "llm_calls": 7,
+  "latency_p50_s": 2.99567879200913,
+  "latency_p95_s": 12.146000554377677,
+  "total_llm_seconds": 36.07639937591739,
+  "input_tokens": 2605,
+  "output_tokens": 221
+ },
+ {
+  "configuration": "V2 cascade",
+  "strategy": "cascade",
+  "cases": 10,
+  "contracts_passed": 9,
+  "pass_rate": 0.9,
+  "llm_calls": 12,
+  "latency_p50_s": 9.693122540949844,
+  "latency_p95_s": 14.490548600256442,
+  "total_llm_seconds": 73.75728133379016,
+  "input_tokens": 4480,
+  "output_tokens": 416
+ }
+]
+non-régression cache : True True
+/opt/homebrew/Cellar/python@3.14/3.14.1/Frameworks/Python.framework/Versions/3.14/lib/python3.14/multiprocessing/resource_tracker.py:369: UserWarning: resource_tracker: There appear to be 3 leaked semaphore objects to clean up at shutdown: {'/mp-v0ondwow', '/mp-2kjcghi5', '/mp-wh54e94r'}
+  warnings.warn(

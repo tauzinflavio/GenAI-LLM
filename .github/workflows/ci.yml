@@ -18,10 +18,16 @@ jobs:
       - name: Compilation de tout le code
         run: python -m compileall -q src scripts tests tools
       - name: Tests unitaires observabilité (cache, SLO, alertes)
-        run: python tests/check_ops.py
+        run: |
+          python tests/check_ops.py
+          python tests/check_recovery.py
+          python tests/check_model_roles.py
       - name: Tests d'orchestration Multi-LLM (doubles, timeouts, budgets, fallback, injection)
         run: python tests/check_orchestrator.py
       - name: Non-régression versions + quality gate + secrets
-        run: python tests/check_versions.py
+        run: |
+          python tests/check_evaluation_versions.py
+          python tests/check_versions.py
       - name: Smoke test du contrat d'API (sans modèles)
         run: python tests/check_contract_smoke.py
+

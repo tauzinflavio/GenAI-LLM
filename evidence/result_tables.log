@@ -1,0 +1,13 @@
+| B0 mono-A SmolLM2 | 10 | 5 | 0.5 | 7 | 1.9615 | 2.7222 | 2694 | 298 | 0.1048 | 0.021 | qualité/latence/tokens mesurés ; énergie estimée |
+| B1 mono-B Qwen | 10 | 9 | 0.9 | 7 | 1.8712 | 8.5873 | 2493 | 169 | 0.1908 | 0.0212 | qualité/latence/tokens mesurés ; énergie estimée |
+| V2 routing | 10 | 7 | 0.7 | 7 | 1.8049 | 5.9504 | 2605 | 221 | 0.1377 | 0.0197 | qualité/latence/tokens mesurés ; énergie estimée |
+| V2 cascade | 10 | 9 | 0.9 | 12 | 10.6219 | 23.8942 | 4480 | 416 | 0.6433 | 0.0715 | qualité/latence/tokens mesurés ; énergie estimée |
+| B1 + cache (1er passage, froid) | 10 | 9 | 0.9 | 7 | None | None | None | None | 0.0702 | 0.0078 | durée totale mesurée 10.11 s ; énergie estimée |
+| B1 + cache (2e passage, chaud) | 10 | 9 | 0.9 | 1 | None | None | None | None | 0.0087 | 0.001 | durée totale mesurée 1.26 s ; énergie estimée |
+
+| avant_cache_off c=1 | 1 | 20 | 18 | 0.9 | 0 | 0 | 1.5564 | 2.0691 | 0.5364 | 20 | 7012/512 | None | 33.5385 | 0.2329 | 0.0129 | 0.2588 | 0.0 | None | None | None |
+| apres_cache_froid c=1 | 1 | 20 | 18 | 0.9 | 0 | 9 | 0.7147 | 1.5797 | 1.0858 | 11 | 3854/280 | None | 16.5391 | 0.1149 | 0.0064 | 0.1276 | 0.0 | 23.6499 | 50.6864 | 102.401 |
+| apres_cache_chaud c=1 | 1 | 20 | 18 | 0.9 | 0 | 18 | 0.004 | 0.006 | 5.7302 | 2 | 696/48 | None | 3.0605 | 0.0213 | 0.0012 | 0.0236 | 0.0 | 99.7089 | 90.8746 | 968.1993 |
+| avant_cache_off c=5 | 5 | 20 | 1 | 0.05 | 19 | 0 | 2.0945 | 2.0945 | 0.477 | 1 | 349/25 | None | 2.0945 | 0.0145 | 0.0145 | 0.2909 | 0.0 | None | None | None |
+| apres_cache_froid c=5 | 5 | 20 | 1 | 0.05 | 19 | 0 | 1.6255 | 1.6255 | 0.6148 | 1 | 349/25 | None | 1.6255 | 0.0113 | 0.0113 | 0.2258 | 0.0 | 22.3909 | 22.3909 | 28.9089 |
+| apres_cache_chaud c=5 | 5 | 20 | 18 | 0.9 | 1 | 18 | 0.0208 | 0.0261 | 7.4036 | 1 | 348/24 | None | 2.4287 | 0.0169 | 0.0009 | 0.0187 | 0.0 | 98.7518 | 93.558 | 1452.2809 |

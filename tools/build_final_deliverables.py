@@ -32,8 +32,9 @@ def styles(scale):
 
 
 def inline(text):
-    text = escape(text.replace('₂', '2').replace('× 10⁻⁶', 'e-6').replace('⚠️', ''))
+    text = escape(text.replace('₂', '2').replace('× 10⁻⁶', 'e-6').replace('⚠️', '').replace('—', '-').replace('–', '-'))
     text = re.sub(r'\*\*(.+?)\*\*', r'<b>\1</b>', text)
+    text = re.sub(r'\*([^*]+)\*', r'<i>\1</i>', text)
     text = re.sub(r'`([^`]+)`', r'<font face="Body" color="#1c4f91">\1</font>', text)
     text = re.sub(r'\[([^\]]+)\]\([^)]+\)', r'\1', text)
     return text

@@ -1,0 +1,25 @@
+Traceback (most recent call last):
+  File "/Users/flaviotauzin/Documents/Codex/2026-11-03/ce-chat-est-d-di-generative/outputs/FraudLab_final/scripts/rollback_test.py", line 120, in <module>
+    main()
+    ~~~~^^
+  File "/Users/flaviotauzin/Documents/Codex/2026-11-03/ce-chat-est-d-di-generative/outputs/FraudLab_final/scripts/rollback_test.py", line 104, in main
+    stable = run_version('stable', stable_tree, run_dir, git('rev-parse', args.stable))
+  File "/Users/flaviotauzin/Documents/Codex/2026-11-03/ce-chat-est-d-di-generative/outputs/FraudLab_final/scripts/rollback_test.py", line 67, in run_version
+    inference = get('/v1/generate', {'amount': 1200, 'score': 0.95, 'needs_review': True, 'strategy': 'mono_b'})
+  File "/Users/flaviotauzin/Documents/Codex/2026-11-03/ce-chat-est-d-di-generative/outputs/FraudLab_final/scripts/rollback_test.py", line 38, in get
+    return error.code, json.load(error), time.perf_counter() - start
+                       ~~~~~~~~~^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.1/Frameworks/Python.framework/Versions/3.14/lib/python3.14/json/__init__.py", line 298, in load
+    return loads(fp.read(),
+        cls=cls, object_hook=object_hook,
+        parse_float=parse_float, parse_int=parse_int,
+        parse_constant=parse_constant, object_pairs_hook=object_pairs_hook, **kw)
+  File "/opt/homebrew/Cellar/python@3.14/3.14.1/Frameworks/Python.framework/Versions/3.14/lib/python3.14/json/__init__.py", line 352, in loads
+    return _default_decoder.decode(s)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.1/Frameworks/Python.framework/Versions/3.14/lib/python3.14/json/decoder.py", line 345, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.1/Frameworks/Python.framework/Versions/3.14/lib/python3.14/json/decoder.py", line 363, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)

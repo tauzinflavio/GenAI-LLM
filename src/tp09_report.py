@@ -72,7 +72,8 @@ for c in (1, 5):
         else:
             row.update(gain_p95_pct=gain(base['latency_p95_ok_s'], row['latency_p95_ok_s']),
                        gain_energy_per_success_pct=gain(base['energy_wh_per_success_est'], row['energy_wh_per_success_est']),
-                       gain_throughput_pct=(row['throughput_success_s'] / base['throughput_success_s'] - 1) * 100)
+                       gain_throughput_pct=((row['throughput_success_s'] / base['throughput_success_s'] - 1) * 100)
+                       if base['throughput_success_s'] else None)
         rows.append(row)
 write('before_after.csv', rows)
 for r in frozen:

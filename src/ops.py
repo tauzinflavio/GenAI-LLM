@@ -202,11 +202,15 @@ class Ops:
             sample = rows if rows is not None else None
             sample = self.recent(slo['window_requests']) if sample is None else sample[-slo['window_requests']:]
             value = self._sli(slo, sample)
-            enough = len(sample) >= slo['min_requests']
+            # A rejected request is not an observation of successful latency.
+            observations = (sum(r['http_status'] == 200 and r['seconds'] is not None for r in sample)
+                            if slo['sli'] == 'latency_p95_s' else len(sample))
+            enough = observations >= slo['min_requests'] and value is not None
             breached = enough and value is not None and (value < slo['threshold'] if slo['direction'] == 'min' else value > slo['threshold'])
             result.append({'name': slo['name'], 'sli': slo['sli'], 'value': value, 'threshold': slo['threshold'],
                            'direction': slo['direction'], 'window_requests': slo['window_requests'], 'sample': len(sample),
-                           'enough_data': enough, 'status': 'breach' if breached else ('ok' if enough else 'insufficient_data'),
+                           'observations': observations, 'enough_data': enough,
+                           'status': 'breach' if breached else ('ok' if enough else 'insufficient_data'),
                            'action': slo['action']})
         return result
 
@@ -261,3 +265,4 @@ class Ops:
 
     def recent_traces(self, limit=20):
         return self.recent(limit)[::-1]
+

@@ -1,0 +1,9 @@
+{
+  "transport": "ASGI in-process, no network socket",
+  "model_double": true,
+  "failed_http": 504,
+  "recovering_ready_http": 503,
+  "recovered_ready_http": 200,
+  "next_request_http": 200,
+  "contract_pass": true
+}

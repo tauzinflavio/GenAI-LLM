@@ -1,8 +1,9 @@
-# FraudLab — rapport final de projet
+# FraudLab - rapport final actualisé
 
-ECE Paris · MSc2 Artificial Intelligence · 2026–2027 · modules **Generative AI and Diffusion Models** (J1) et **Multi-LLM Architectures and Eco-Responsible AI** (J2).
-Groupe : Ahmed FILALI, Meriem SABRI, Flavio TAUZIN (contributions : voir §11). Version : `v1.1-rc1`, 17 décembre 2026.
-Convention de preuve : chaque valeur est **mesurée**, **calculée**, **estimée** ou **ND** (non disponible). Le scénario métier et le ROI sont des hypothèses pédagogiques autorisées ; aucun chiffre bancaire réel n'est revendiqué.
+ECE MSc2 Intelligence artificielle, 2026-2027. Ahmed FILALI, Meriem SABRI, Flavio TAUZIN.
+Version locale intégrée `0.3.0-rc2`, dérivée de la source GitHub `1819068`. Code, sources et preuves intégrés au dépôt GenAI-LLM.
+Dernière campagne qualité : **17/12/2026 à 20:15 UTC**. Chaque résultat est mesuré, calculé, estimé ou ND. Les gains bancaires sont hypothétiques.
+Les résultats J1 proviennent des archives d'expérience déjà présentes. Les campagnes J2/TP09 et les parcours applicatifs sont vérifiés séparément sur la version locale.
 
 ## 1. Problématique, cible et hypothèses
 
@@ -38,54 +39,63 @@ Source : OpenML 1597 v1 (ULB/Worldline, carte de crédit, 284 807 lignes, 492 fr
 
 **Résultat.** H1 **non démontrée** : la pondération, choisie sur validation, reste la référence ; sur le test, DDPM x4 dépasse descriptivement la pondération de 0,011 AP, mais l'IC bootstrap à 95 % de l'écart va de −0,060 à +0,084. Fidélité/diversité (seed 42, x4) : 71 rejets sur 1 368 ; KS marginal moyen 0,149 ; Wasserstein standardisé 0,232 ; aucune quasi-copie du train (seuil 1e-6). Coût : entraînement ≈ 1,4 s, échantillonnage de 1 368 lignes ≈ 0,09 s (CPU, mesuré). Le DDPM est exposé dans l'interface (studio de diffusion : seed, nombre d'échantillons, rejets) mais **n'est pas utilisé** pour entraîner le détecteur de production.
 
-## 4. J2 — Architecture et Multi-LLM
+## 4. J2 - modèles et protocole actualisé
 
-**V1 (baseline mono-modèle)** : interface → FastAPI → un LLM → contrôle JSON. **V2 (Multi-LLM)** : interface → FastAPI (validation des entrées, Host/Origin, admission 1, budgets) → **orchestrateur** → deux processus modèles interruptibles → contrôle strict → abstention si échec → SQLite. Schémas : `deliverables/Architecture_ADR_FraudLab.pdf`, `docs/industrialisation.md` §3.
+A : SmolLM2-360M-Instruct, B : Qwen2.5-0.5B-Instruct. Révisions figées dans `configs/llm_models.json`, licence Apache-2.0. CPU float32, décodage glouton, 100 tokens maximum, attention SDPA et 4 threads. Aucune API externe.
 
-**Modèles et rôles.** A = SmolLM2-360M-Instruct (rapide, « writer ») ; B = Qwen2.5-0.5B-Instruct (meilleur respect des formats, « verifier ») ; révisions Hugging Face figées, licence Apache-2.0, float32 CPU, décodage glouton, 100 tokens. Choix contraint par 8 Go de RAM et l'absence de GPU ; aucune API externe (confidentialité, coût, quotas). Stratégies implémentées (`src/orchestrator.py`) : `mono_a`, `mono_b`, **routing** (B pour les cas complexes ou contenant une note non fiable, A sinon), **cascade** (A puis B seulement si le contrat de A échoue). Contrôles communs : gardes déterministes (source absente, conflit, demande sensible) avant tout appel, 2 appels max, budget de 4 600 tokens, 20 s par appel, 45 s par requête, 0 retry, validation JSON stricte (types, clés, doublons, NaN), abstention en cas d'échec. Il s'agit d'une orchestration de modèles distincts, pas d'un MoE interne.
+Production recommandée : `mono_b`. Un seul modèle réside en mémoire pour chaque baseline mono-modèle. Routing et cascade chargent les deux rôles. Le changement de stratégie peut retourner 503 pendant le chargement, puis le client peut soumettre une nouvelle requête. La readiness peut cibler une stratégie. Aucune inférence échouée n'est rejouée automatiquement.
 
-**Résultats (jeu gelé de 10 cas, re-mesuré au TP09 avec le protocole TP04)** :
+Même jeu gelé de 10 cas, mêmes attentes exactes, 20 s par appel, 45 s par requête et 2 appels maximum. Trois cas réussissent grâce aux gardes avant tout LLM. Les latences du tableau portent sur les cas avec appel en processus, hors chargement. Les workers nécessaires sont restaurés entre cas indépendants, sans effacer le cas échoué.
 
-| Configuration | Contrats réussis | Appels | Tokens in/out | P50 s | Énergie Wh/succès (est.) |
+| Stratégie | Contrats exacts | Appels LLM | P50 s | P95 s | Wh/succès estimés |
 |---|---|---|---|---|---|
-| B0 mono-A | 5/10 | 7 | 2 694 / 298 | 3,15 | 0,033 |
-| B1 mono-B | **9/10** | 7 | 2 493 / 169 | 2,84 | **0,021** |
-| V2 routing | 7/10 | 7 | 2 605 / 221 | 3,19 | 0,031 |
-| V2 cascade | 6/10 (9/10 au TP04) | 12 | 3 044 / 322 | 3,30 | 0,057 |
+| mono_a | 5/10 | 7 | 1.96 | 2.72 | 0.0210 |
+| mono_b | 9/10 | 7 | 1.87 | 8.59 | 0.0212 |
+| routing | 7/10 | 7 | 1.80 | 5.95 | 0.0197 |
+| cascade | 9/10 | 12 | 10.62 | 23.89 | 0.0715 |
 
-**Lecture.** H2 **non démontrée** : B1 seul domine (qualité, tokens, énergie). Le routing réussit les cas complexes/injection grâce à B mais échoue sur des cas courants confiés à A ; la cascade égale B au TP04 avec 5 appels de plus, et subit au TP09 un timeout réel qui désactive un worker. Le cas « montant 0 » échoue partout. Mini-lab M01 (12 tâches) : A et B obtiennent 3/12 au contrôle automatique ; aucun ne satisfait le seuil figé. **Décision** : production = orchestrateur avec stratégie `mono_b` (on conserve gardes, budgets, contrôle strict et repli déterministe), routing/cascade gardés pour l'expérimentation. Résultat négatif argumenté : l'architecture Multi-LLM n'est pas justifiée par la qualité sur ce cas d'usage et ce jeu.
+Le contrôle de qualité mono-B est **validé** au seuil inchangé de 90 %. Le cache conserve les rapports validés identiques. Le cas du montant zéro reste une limite connue. Ce score ne démontre ni une qualité sémantique humaine ni la performance sur toutes les transactions.
 
-## 5. Protocole expérimental commun et baselines
+La cascade ne démontre pas de supériorité justifiant ses appels supplémentaires sur ce jeu. Le routage pénalise les cas courants confiés au plus petit modèle. L'orchestrateur reste utile pour les gardes, les budgets, le contrôle du JSON et l'abstention.
 
-Mêmes entrées (fixtures gelées et hachées), mêmes révisions, mêmes paramètres de décodage, même matériel (Mac M2 8 Go, 4 threads), chauffe exclue, nombre d'essais et seuils fixés avant exécution (`configs/ops.json` committé avant la campagne TP09). Baselines : règle déterministe (non IA), B0 et B1 mono-modèles, V2 routing/cascade. Indicateurs : taux de contrats exacts, P50/P95, débit, erreurs/429/timeouts, tokens, appels, coût et énergie estimés, robustesse (panne, fallback). Limites : petits N (10 cas, 20 requêtes par palier : P95 indicatif) ; contrôle automatique ≠ jugement humain (relecture en aveugle préparée dans `/review`, non réalisée).
+## 5. Industrialisation et corrections vérifiées
 
-## 6. Industrialisation (TP08 → TP09)
+- Reconstruction : les 260 fichiers de la version de Claude ont été vérifiés par empreinte Git avant intégration. Dépendances figées, préparation reproductible, Git local et procédure de lancement fournis.
+- Surveillance : les valeurs non calculables restent inconnues. Le volume minimal du P95 compte les observations de latence, pas les refus. Une absence de données ne résout plus une alerte.
+- Provenance : SHA-256 du prompt, des modèles, du code d'orchestration et de génération, du profil d'inférence, des rôles et du jeu gelé. Une modification invalide le contrôle de qualité jusqu'à une nouvelle mesure.
+- Reprise : chargement en arrière-plan des seuls rôles requis, verrou d'admission libéré même en cas d'échec. Pas de boucle de retry. Les réponses déjà validées restent accessibles par cache.
+- HTTP et traces : `/health`, `/ready`, `/ops`, identifiants de corrélation, journaux minimaux, refus des entrées invalides et de toute décision bancaire automatique.
+- Les tests unitaires, le test ASGI avec doubles et les tests HTTP avec vrais modèles sont séparés dans les preuves. Une CI GitHub ancienne ne vaut pas exécution de la nouvelle version locale.
 
-Détails, chiffres et preuves : **`docs/industrialisation.md`**.
-- **Déploiement reproductible** : venv + dépendances figées + `.env.example` + `src/prepare_demo.py`, rejoué sur clone neuf ; Docker non fourni (procédure équivalente justifiée).
-- **Santé** : `/health`, `/ready` testés pendant la panne (200 / 503).
-- **CI/CD** : GitHub Actions (tests, quality gate liée aux versions du prompt/modèles/jeu gelé, secrets, smoke) + CI locale avec smoke HTTP réel ; tags `v1.0-stable` / `v1.1-rc1` ; stratégie blue/green locale ; **rollback testé** en 22,9 s avec smoke conforme.
-- **Monitoring / LLMOps** : logs JSONL et SQLite par requête corrélés par `request_id`/`trace_id` (modèle, prompt, tokens, coût, fallback, cache, erreurs, CPU/RAM), tableau de bord `/ops` alimenté par les requêtes réelles.
-- **SLO et alertes** : succès ≥ 90 %, P95 ≤ 3 s, disponibilité ≥ 95 %, coût/succès ≤ 0,01 € ; alertes automatiques réellement déclenchées puis résolues (latence 7,56 s ; succès 0,857 ; disponibilité 0,90 pendant la panne).
-- **Scalabilité** : deux paliers (c=1, c=5) ; capacité ≈ 0,33–0,60 succès/s par instance ; scénario 1 000 utilisateurs (0,56 req/s en pointe) → 2 à 3 instances CPU ; goulots : CPU d'inférence, RAM 8 Go, SQLite, hôte unique.
-- **Résilience** : arrêt contrôlé du modèle → alerte en 0,54 s, 503 bornés, réponses validées servies par le cache, reprise en 16,4 s.
-- **Sécurité / éthique** : écoute 127.0.0.1, contrôle Host/Origin et tailles, aucune clé ni donnée sensible dans Git/logs, prompts et sorties non journalisés, gardes contre injection et demandes sensibles (le cas d'injection est réussi par B), modèles Apache-2.0, données publiques anonymisées ; risques résiduels : hallucination (d'où le contrôle strict et l'abstention), absence d'authentification, biais non étudiés sur des données PCA.
+Panne réelle de cette version : alerte déclenchée, résolue. Première inférence non cachée après reprise : 11.47 s après la panne. La reprise est automatique, sans rejouer la requête échouée.
 
-## 7. Optimisation, coûts et impact environnemental
+Le retour arrière est testé séparément vers un état rc1 avec les premiers correctifs, identifié par le tag local `rollback-safe-rc1`. La copie originale de Claude a produit une erreur HTTP 500 liée à une permission système et ne sert donc pas de repli validé. Cet échec est conservé. Les données et poids locaux sont partagés en lecture. Les preuves historiques originales ne sont pas attribuées à la nouvelle version.
 
-**Levier mesuré : cache exact applicatif** des notes validées (clé = faits + stratégie + révisions + prompt + politique). Même protocole, une seule variable modifiée :
+Retour arrière validé vers `rollback-safe-rc1` en 84.28 s, chargement des modèles inclus.
 
-| Palier c=1 | P95 s | Débit utile/s | Appels LLM | Énergie Wh/succès (est.) |
-|---|---|---|---|---|
-| Avant (sans cache) | 6,89 | 0,33 | 18 | 0,0213 |
-| Après, cache froid (50 % de répétitions) | 6,17 (−10 %) | 0,58 (+77 %) | 9 (−50 %) | 0,0120 (−44 %) |
-| Après, cache chaud | 0,007 (−99,9 %) | 5,67 | 0 | 0,0012 (−94 %) |
+## 6. Charge, cache et limites de capacité
 
-Qualité : identique (rapports 9/9 identiques sur le jeu gelé ; 18/20 succès avant et après). Limite : aucun gain de capacité pour des requêtes nouvelles sous concurrence (c=5 froid : 19 rejets sur 20 avant et après). H3 **validée** sous l'hypothèse d'un taux de répétition des consultations, à mesurer en pilote. Modification conservée.
+Protocole HTTP : 20 requêtes par palier, concurrence 1 puis 5, même séquence de dix entrées fictives répétée deux fois, une chauffe exclue. Froid signifie un premier passage avec répétitions, pas vingt cache misses distincts. La colonne P95 porte sur les réponses HTTP 200 ; avec un seul succès à c=5, elle ne permet aucune conclusion statistique.
 
-**Coûts.** API : 0 € (mesuré, aucun appel payant). Électricité d'inférence : ≈ 4 × 10⁻⁶ €/succès (estimé : temps mesuré × 25 W supposés × 0,20 €/kWh). Pour 300 000 requêtes/mois : ≈ 5,75 kWh, ≈ 1,15 €/mois (estimé) ; matériel 3 mini-PC amortis ≈ 58 €/mois (hypothèse) ; exploitation complète du scénario central 8 000 €/an (hypothèse C2). Le coût dominant est humain (revue, supervision), pas l'inférence.
+| Configuration | Concurrence | Succès métier | Refus 429 | P95 HTTP 200 s | Appels LLM | Hits cache |
+|---|---|---|---|---|---|---|
+| Sans cache | 1 | 18/20 | 0 | 2.069 | 20 | 0 |
+| Sans cache | 5 | 1/20 | 19 | 2.094 | 1 | 0 |
+| Cache froid | 1 | 18/20 | 0 | 1.580 | 11 | 9 |
+| Cache froid | 5 | 1/20 | 19 | 1.625 | 1 | 0 |
+| Cache chaud | 1 | 18/20 | 0 | 0.006 | 2 | 18 |
+| Cache chaud | 5 | 18/20 | 1 | 0.026 | 1 | 18 |
 
-**Green AI.** Mesuré : temps de traitement et temps CPU (psutil) par palier (59,5 s → 32,5 s → 3,7 s CPU à c=1). Estimé : énergie = durée × 25 W (sensibilité 10/25/50 W au TP05), CO₂e = énergie × 20 gCO₂e/kWh (RTE 2025, émissions directes, moyenne annuelle) → ≈ 0,43 mg CO₂e par note avant cache, 0,24 mg après. Périmètre : inférence seule ; exclus entraînement, chargement, fabrication, réseau. Énergie réelle : ND (pas de wattmètre). Sobriété : choix de B seul (−42 % d'appels par rapport à la cascade), modèles < 0,5 Md de paramètres sur CPU, cache.
+Cette campagne correspond aux empreintes du code actuel.
+Le cache bénéficie aux consultations répétées. Il ne garantit pas la capacité pour des requêtes toutes nouvelles sous concurrence. Le poste partagé de 8 Go et les petits échantillons limitent la généralisation des latences.
+
+## 7. FinOps, énergie et confidentialité
+
+API payante : aucun appel, coût externe nul. Estimation d'énergie : durée d'inférence mesurée multipliée par 25 W supposés, avec sensibilité 10/25/50 W. CO2e : kWh multipliés par 20 gCO2e/kWh, hypothèse RTE 2025 utilisée dans le projet. Électricité : 0,20 euro/kWh supposé.
+
+Il ne s'agit pas d'une mesure électrique. Le chargement, la fabrication, le réseau et la veille sont exclus. Les temps CPU/RAM impossibles à lire sur le système restent ND. On ne déduit pas le CO2e du seul nombre d'appels. Les rôles inutilisés sont déchargés et seuls les rapports validés sont mis en cache.
+
+Les transactions sont publiques et anonymisées, les cas LLM fictifs. L'écoute est locale, les références libres sont hachées, les journaux opérationnels excluent les prompts et sorties libres. L'absence d'authentification interdit une ouverture à des utilisateurs distants.
 
 ## 8. Valeur métier, business case et ROI
 
@@ -101,15 +111,19 @@ Qualité : identique (rapports 9/9 identiques sur le jeu gelé ; 18/20 succès a
 
 **Sensibilité et seuils (calculé, scénario central).** Chaque minute brute gagnée par alerte vaut 18 000 €/an (24 000 × 45 €/60). Seuil de rentabilité année 1 : **1,83 min** gagnée par alerte ; à partir de l'année 2 (sans investissement initial) : **1,0 min**. Conditions de réussite : mesurer en pilote le temps réellement gagné, un taux de notes conformes ≥ 90 % sur un jeu plus large annoté humainement, et une revue ajoutée ≤ 0,5 min. Acheteur : direction fraude / opérations d'une banque ; modèle : outil interne (pas de prix de vente).
 
-## 9. Limites et risques
+## 9. Décision et actions du groupe
 
-Jeux d'évaluation petits ; contrôle automatique de format plutôt que jugement sémantique humain ; données PCA (aucune explication métier des variables) ; latences de queue élevées sur un poste 8 Go (pics 6–25 s) et worker désactivé après timeout ; capacité d'une instance inférieure à la pointe du scénario 1 000 utilisateurs ; énergie et coût complet non mesurés ; scénario métier hypothétique ; accès analyste simulé sans authentification. Aucun usage pour une décision bancaire réelle.
+GO sous conditions pour une démonstration locale, supervisée et à faible concurrence. NO-GO pour une décision bancaire réelle ou 1 000 utilisateurs sur une seule instance. Le résultat négatif sur l'utilité de la diffusion et du Multi-LLM fait partie du projet.
 
-## 10. Conclusion et décision
+La relecture humaine reste obligatoire : 158 sorties et grilles sont préparées dans `/review`. Aucun score humain n'a été créé automatiquement. Les membres doivent remplir et importer leur relecture, puis confirmer les contributions et la décision finale. La présentation est reportée à la demande de Flavio.
 
-J1 : la diffusion tabulaire fonctionne (échantillons valides, diversifiés, sans copie) mais **n'améliore pas** significativement la détection : la pondération des classes reste le choix de production. J2 : **le meilleur mono-modèle (Qwen2.5-0.5B) bat les architectures Multi-LLM** testées ; l'orchestrateur reste utile pour ses contrôles (gardes, budgets, abstention). TP09 : le service est relançable, observable, alerté, testé en panne, optimisé par un cache mesuré et réversible par rollback. **Décision : GO sous conditions** pour un pilote local mono-analyste supervisé ; **NO-GO** pour 1 000 utilisateurs sur une instance. Prochaines actions : relance automatique des workers, 2–3 instances avec cache partagé, jeu gelé élargi et annoté humainement, responsable d'exploitation nommé.
+Les premiers essais après vérification ont échoué à cause de timeouts (3/10 puis 8/10 en mono-B), et sont conservés dans `experiments/verification_17dec`. Le profil mémoire et SDPA répondent à ce diagnostic. Un succès sur dix cas ne supprime pas l'incertitude sur d'autres entrées.
 
-## 11. Contributions
+
+## 10. Contributions et références
+
+Répartition indiquée dans la version de Claude, à confirmer par les membres.
+
 
 | Membre | Contributions (J1 · J2 · TP09 · livrables) |
 |---|---|

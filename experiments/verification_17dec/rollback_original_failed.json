@@ -1,0 +1,12 @@
+{
+  "origin": "derived_from_actual_rollback_logs",
+  "target": "reviewed-claude",
+  "commit": "51ec595",
+  "rollback_ok": false,
+  "stable_http_status": 500,
+  "reason": "PermissionError in original psutil saturation collector",
+  "logs": [
+    "rollback_original_failed.log",
+    "rollback_original_stable_failed.log"
+  ]
+}
