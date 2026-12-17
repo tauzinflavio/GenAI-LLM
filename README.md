@@ -7,13 +7,13 @@ FraudLab aide un analyste fraude à traiter les alertes de transactions par cart
 
 ## Équipe et contributions
 
-| Membre | Rôle (proposition à valider par le groupe) | Preuves |
-|---|---|---|
-| Ahmed FILALI | J1 — données, DDPM, baselines, évaluation test final | `src/run_experiment.py`, `experiments/v1`, `experiments/final_test`, notebooks TP01/TP02 |
-| Meriem SABRI | J2 — orchestration Multi-LLM, benchmarks TP04/M01, FinOps/Green AI | `src/orchestrator.py`, `experiments/results/tp04*`, `experiments/m01`, `docs/06_tp05_*` |
-| Flavio TAUZIN | Intégration, application/API, déploiement TP08, industrialisation TP09 (CI, monitoring, cache, rollback) | `src/app.py`, `src/ops.py`, `app/`, `.github/workflows/ci.yml`, `docs/industrialisation.md` |
+| Membre | Volet principal |
+|---|---|
+| Ahmed FILALI | Volet IA générative (J1) : données, modèle de diffusion et évaluation |
+| Meriem SABRI | Volet Multi-LLM et Green AI (J2) : orchestration des modèles, benchmarks, coûts et impact environnemental |
+| Flavio TAUZIN | Application et industrialisation (TP08–TP09) : interface, API, déploiement, monitoring et intégration du dépôt |
 
-⚠️ Répartition des tâches proposée d'après les fichiers du dépôt, à confirmer ou corriger par le groupe avant l'envoi (`configs/team.json`). Les commits du dépôt ont été poussés depuis un seul compte : ils n'identifient pas à eux seuls l'auteur réel de chaque partie.
+Travail commun aux trois membres : cadrage métier et business case, choix des modèles et de l'architecture, analyse des résultats, rédaction du rapport et de la fiche de synthèse.
 
 ## Où trouver quoi (pour la correction)
 

@@ -3,21 +3,22 @@
     {
       "first_name": "Ahmed",
       "last_name": "FILALI",
-      "role_proposed": "J1 : données, DDPM, baselines, test final, notebooks TP01/TP02"
+      "role": "Volet IA générative (J1) : données, modèle de diffusion et évaluation"
     },
     {
       "first_name": "Meriem",
       "last_name": "SABRI",
-      "role_proposed": "J2 : orchestration Multi-LLM, benchmarks TP04/M01, FinOps et Green AI"
+      "role": "Volet Multi-LLM et Green AI (J2) : orchestration des modèles, benchmarks, coûts et impact environnemental"
     },
     {
       "first_name": "Flavio",
       "last_name": "TAUZIN",
-      "role_proposed": "Application/API, déploiement TP08, industrialisation TP09 (CI, monitoring, SLO, cache, rollback)"
+      "role": "Application et industrialisation (TP08–TP09) : interface, API, déploiement, monitoring et intégration du dépôt"
     }
   ],
   "primary_contact": "Flavio TAUZIN (dépôt GitHub)",
-  "technical_operator": "Flavio TAUZIN (proposition)",
-  "contributions": "Noms confirmés le 17 décembre 2026 ; répartition des tâches proposée d'après les fichiers du dépôt, à confirmer par Ahmed, Meriem et Flavio",
-  "decision_status": "proposition à valider"
+  "technical_operator": "Flavio TAUZIN",
+  "contributions": "Répartition générale par volet, décidée par le groupe le 17 décembre 2026",
+  "decision_status": "validé",
+  "shared_work": "Travail commun aux trois membres : cadrage métier et business case, choix des modèles et de l'architecture, analyse des résultats, rédaction du rapport et de la fiche de synthèse."
 }
