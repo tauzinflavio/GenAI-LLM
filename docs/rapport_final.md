@@ -115,7 +115,7 @@ Les transactions sont publiques et anonymisées, les cas LLM fictifs. L'écoute 
 
 GO sous conditions pour une démonstration locale, supervisée et à faible concurrence. NO-GO pour une décision bancaire réelle ou 1 000 utilisateurs sur une seule instance. Le résultat négatif sur l'utilité de la diffusion et du Multi-LLM fait partie du projet.
 
-La relecture humaine reste obligatoire : 158 sorties et grilles sont préparées dans `/review`. Aucun score humain n'a été créé automatiquement. Les membres doivent remplir et importer leur relecture, puis confirmer les contributions et la décision finale. La présentation est reportée à la demande de Flavio.
+L'évaluation humaine reste à terminer : 158 sorties et leurs grilles sont disponibles dans `/review`. Les membres du groupe doivent lire les réponses, renseigner leurs notes et importer les résultats. Les scores automatiques ne remplacent pas cette évaluation. La présentation et la vidéo de démonstration sont prêtes.
 
 Les premiers essais après vérification ont échoué à cause de timeouts (3/10 puis 8/10 en mono-B), et sont conservés dans `experiments/verification_17dec`. Le profil mémoire et SDPA répondent à ce diagnostic. Un succès sur dix cas ne supprime pas l'incertitude sur d'autres entrées.
 

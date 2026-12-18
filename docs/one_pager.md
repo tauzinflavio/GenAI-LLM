@@ -1,6 +1,6 @@
 # FraudLab - fiche de synthèse actualisée
 
-**ECE MSc2 IA, 2026-2027.** Ahmed FILALI, Meriem SABRI, Flavio TAUZIN. Version locale 0.3.0-rc2, 17 décembre 2026. Présentation reportée.
+**ECE MSc2 IA, 2026-2027.** Ahmed FILALI, Meriem SABRI, Flavio TAUZIN. Version locale 0.3.0-rc2. Mesures du 17 décembre 2026, support de soutenance actualisé le 18 décembre.
 
 **Contributions collectives.** Ahmed FILALI, Meriem SABRI et Flavio TAUZIN ont travaillé ensemble sur le cadrage et le ROI, les données et la diffusion (J1), l'orchestration et l'évaluation Multi-LLM (J2), l'industrialisation et la rédaction. Aucun bloc n'est attribué exclusivement à un membre.
 

@@ -12,8 +12,9 @@
 - [x] Atelier de relecture en aveugle avec export et import validé, sans annotation préremplie.
 - [x] Documentation courante reliée aux preuves ; brouillons périmés signalés/archivés.
 - [ ] Relecture et notation humaine réellement effectuées par le groupe.
-- [ ] Interlocuteur, contributions et opérateur : restent à décider (réponse explicite du groupe).
+- [ ] Vérifier les coordonnées et contributions déclarées dans `configs/team.json` avant l'envoi.
 - [ ] Modalités et dates de remise confirmées par l’enseignant.
-- [ ] Soutenance et PowerPoint : exclus de la préparation actuelle à la demande du groupe.
+- [x] Support Canva et vidéo de démonstration préparés.
+- [ ] Répéter l'oral et tester la lecture de la vidéo sur le poste de présentation.
 
 Aucune amélioration de détection, économie métier ou émission électrique réelle n’est inventée. Les estimations permises sont clairement identifiées ; les expériences négatives restent des travaux réalisés. Ne pas requalifier les exercices de révision ou options technologiques en obligations supplémentaires.

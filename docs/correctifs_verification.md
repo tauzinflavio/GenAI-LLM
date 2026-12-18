@@ -35,5 +35,5 @@ Les échecs et essais intermédiaires sont dans `experiments/verification_17dec`
 est dans `archive/correctifs_verification_initiale.md`. Le rapport ne sélectionne pas uniquement le meilleur essai.
 Le scénario reste pédagogique et local, avec supervision humaine. Le connecteur GitHub a refusé l'écriture (403),
 mais l'authentification Git du Mac permet la publication demandée sur la branche principale.
-La présentation est reportée à la demande de Flavio. La relecture des 158 sorties et la confirmation des
-contributions restent des actions du groupe.
+La présentation et la vidéo de démonstration sont prêtes. La relecture des 158 sorties et la vérification des
+contributions déclarées restent à terminer par le groupe.

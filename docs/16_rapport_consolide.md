@@ -1,5 +1,7 @@
 # FraudLab — rapport de projet consolidé
 
+> Document historique du 23 novembre 2026. Pour l'état actuel, les mesures et les livrables de remise, consulter [le rapport final](rapport_final.md). Les tâches et statuts ci-dessous décrivent cette étape du projet.
+
 Dossier consolidé du 23 novembre 2026. Groupe : Ahmed, Meriem, Flavio. Interlocuteur, contributions réelles et modalités de remise à confirmer.
 
 ## Problème et objectifs

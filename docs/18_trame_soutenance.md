@@ -1,6 +1,10 @@
 # Trame proposée pour la soutenance
 
-Le nombre de diapositives et la durée seront ajustés aux modalités de l’enseignant. Cette trame prépare le contenu ; les diapositives finales restent à produire.
+Le support Canva comporte 11 slides d'oral et une slide vidéo. La répartition prévue est Flavio (1–4), Meriem (5–8), puis Ahmed (9–11). L'oral est préparé pour environ 10 minutes ; les modalités finales restent à confirmer avec l'enseignant.
+
+Présentation : https://www.canva.com/design/DAHeEGf5jQc/9MCgk2Ad8C6sKadTBRw6tA/edit
+
+La vidéo de la slide 12 dure environ 2 min 34 et montre le parcours, les contrôles, les résultats et les limites.
 
 ## 1. Besoin et périmètre
 Présenter l’analyste, le traitement des alertes et le caractère pédagogique du scénario. Définir les deux questions, utilité de la diffusion et apport des LLM.
@@ -27,7 +31,7 @@ Calculer un score sur validation, produire un rapport, afficher un contrôle, co
 Présenter les trois ROI comme scénarios hypothétiques. Expliquer le temps gagné nécessaire à la rentabilité et le coût de la revue. Présenter les durées mesurées et les hypothèses environnementales avec leurs exclusions.
 
 ## 9. Décision et limites
-Expliquer le choix du détecteur retenu, du rapport déterministe par défaut et des prochaines validations nécessaires. Terminer sur les conditions de validité des conclusions et les contributions de chaque membre.
+Expliquer le choix du détecteur retenu, de Qwen seul pour les notes, avec une référence déterministe conservée et des prochaines validations nécessaires. Terminer sur les conditions de validité des conclusions et les contributions de chaque membre.
 
 ## Questions à préparer
 - Pourquoi générer des données si une pondération simple fonctionne bien ?

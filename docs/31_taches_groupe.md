@@ -1,6 +1,7 @@
-# Dernières actions du groupe (hors soutenance/PPT)
-1. Décider interlocuteur, opérateur de séance et contributions réelles. Le groupe a explicitement répondu « reste à décider » ; aucune attribution automatique.
-2. Ouvrir /review, lire les cas, annoter avec justification, exporter puis importer les CSV. Commencer par les 40sorties TP04 et les 24M01, puis couvrir V1/V2 ; déclarer les dénominateurs réellement relus. Deux lecteurs indépendants si disponibles ; résoudre les désaccords, sans confondre le vérificateur LLM et la vérité humaine.
-3. Confirmer avec l’enseignant les échéances/formats, notamment M01 indiqué « une page par binôme » ; le groupe est composé de trois personnes et le PDF commun n’invente pas de binôme.
-4. Vérifier les données/modèles et commandes sur la machine de présentation, sans retoucher le test scientifique déjà évalué.
-L’atelier et les procédures sont livrés ; les actions humaines et confirmations externes ne peuvent être déclarées accomplies par l’assistant.
+# Vérifications avant la remise
+
+1. Relire les coordonnées et contributions réelles indiquées dans `configs/team.json`, le rapport et la fiche de synthèse.
+2. Compléter la relecture dans `/review` : lire les faits et les réponses, noter leur qualité et justifier les avis. Les 158 sorties sont préparées, mais leur présence ne signifie pas qu'elles ont été évaluées humainement. Indiquer le nombre de sorties effectivement relues.
+3. Répéter l'oral : Flavio (slides 1–4), Meriem (5–8), Ahmed (9–11), puis vidéo sur la slide 12. Cette répartition organise la prise de parole.
+4. Vérifier la lecture de la vidéo et l'accès à l'application sur le poste de présentation, sans relancer le test final de détection.
+5. Envoyer un mail par groupe avec le lien GitHub accessible, le rapport et le one-pager. Confirmer les dates et modalités finales avec l'enseignant, ainsi que le format attendu pour M01.
