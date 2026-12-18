@@ -17,6 +17,7 @@ button{font:inherit;background:var(--accent);color:#fff;border:0;border-radius:9
 </style></head><body>
 <header><div><h1>Tableau de bord opérationnel — FraudLab</h1><div class="sub">Alimenté par les requêtes réelles de <code>/v1/generate</code> et <code>/api/analyze</code> (SQLite + logs/requests.jsonl). Rafraîchi toutes les 2 s.</div></div>
 <div><span id="ready" class="pill">…</span> <span id="version" class="pill">…</span> <button id="probe">Envoyer une requête métier de test</button> <a class="pill" href="/">← Application</a></div></header>
+<div id="probe-result" role="status" aria-live="polite" class="note"></div>
 <div class="grid">
  <div class="card"><h2>Trafic et fiabilité</h2><div class="kpis">
   <div class="kpi"><div class="v" id="req">–</div><div class="l">requêtes (fenêtre)</div></div>
@@ -54,7 +55,8 @@ const pct=v=>v===null||v===undefined?'–':(100*v).toFixed(1)+' %';
 const esc=v=>String(v??'–').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 async function refresh(){
   try{
-    const [m,a,t,q]=await Promise.all(['/api/ops/metrics','/api/ops/alerts','/api/ops/traces?limit=25','/api/ops/quality'].map(u=>fetch(u).then(r=>r.json())));
+    const [m,a,t,q,readiness]=await Promise.all(['/api/ops/metrics','/api/ops/alerts','/api/ops/traces?limit=25','/api/ops/quality','/ready'].map(u=>fetch(u).then(r=>r.json())));
+    m.ready=readiness.status==='ready';
     $('#ready').textContent=m.ready?'prêt (/ready)':'non prêt (/ready)';$('#ready').className='pill '+(m.ready?'ok':'breach');
     $('#version').textContent='service '+m.service_version+' · '+m.config_version;
     const tr=m.traffic;$('#req').textContent=tr.requests;$('#rps').textContent=f(tr.req_per_s);$('#succ').textContent=pct(tr.success_rate);
@@ -75,6 +77,22 @@ async function refresh(){
     $('#quality').innerHTML=q&&q.rows?`<div class="note">${esc(q.note)}</div><table><thead><tr><th>Configuration</th><th>Cas</th><th>Contrats réussis</th><th>Taux</th><th>P95 s</th><th>Tokens in/out</th></tr></thead><tbody>${q.rows.map(r=>`<tr><td>${esc(r.configuration)}</td><td>${r.cases}</td><td>${r.contracts_passed}</td><td>${pct(r.pass_rate)}</td><td>${f(r.latency_p95_s)}</td><td>${r.input_tokens}/${r.output_tokens}</td></tr>`).join('')}</tbody></table>`:'Campagne de qualité TP09 non encore exécutée.';
   }catch(e){$('#ready').textContent='service injoignable';$('#ready').className='pill breach';}
 }
-$('#probe').onclick=async()=>{$('#probe').disabled=true;try{await fetch('/v1/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({amount:20,score:0.1,needs_review:false,strategy:'mono_b'})});}finally{$('#probe').disabled=false;refresh();}};
+$('#probe').onclick=async()=>{
+  const button=$('#probe'),result=$('#probe-result');
+  button.disabled=true;button.textContent='Test en cours…';
+  result.textContent='La requête est envoyée au modèle local. Attendre la réponse.';
+  try{
+    const response=await fetch('/v1/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({amount:20,score:0.1,needs_review:false,strategy:'mono_b'})});
+    const data=await response.json();
+    if(!response.ok){
+      result.textContent='HTTP '+response.status+' : '+(data.detail||data.reason||'Requête non aboutie.')+' Si le modèle redémarre, attendre le statut prêt puis réessayer.';
+      result.className='note breach';
+    }else{
+      result.textContent=data.contract_pass?'Test réussi : rapport conforme'+(data.cache==='hit'?' (réponse validée en cache).':'.'):'Réponse reçue, mais contrat non conforme : revue nécessaire.';
+      result.className='note '+(data.contract_pass?'ok':'breach');
+    }
+  }catch(error){result.textContent='Connexion au service impossible : '+error.message;result.className='note breach';}
+  finally{button.disabled=false;button.textContent='Envoyer une requête métier de test';await refresh();}
+};
 refresh();setInterval(refresh,2000);
 </script></body></html>
