@@ -110,7 +110,7 @@ ending = '''
 
 GO sous conditions pour une démonstration locale, supervisée et à faible concurrence. NO-GO pour une décision bancaire réelle ou 1 000 utilisateurs sur une seule instance. Le résultat négatif sur l'utilité de la diffusion et du Multi-LLM fait partie du projet.
 
-La relecture humaine reste obligatoire : 158 sorties et grilles sont préparées dans `/review`. Aucun score humain n'a été créé automatiquement. Les membres doivent remplir et importer leur relecture, puis confirmer les contributions et la décision finale. La présentation est reportée à la demande de Flavio.
+L'évaluation humaine reste à terminer : 158 sorties et leurs grilles sont disponibles dans `/review`. Les membres du groupe doivent lire les réponses, renseigner leurs notes et importer les résultats. Les scores automatiques ne remplacent pas cette évaluation. La présentation et la vidéo de démonstration sont prêtes.
 
 Les premiers essais après vérification ont échoué à cause de timeouts (3/10 puis 8/10 en mono-B), et sont conservés dans `experiments/verification_17dec`. Le profil mémoire et SDPA répondent à ce diagnostic. Un succès sur dix cas ne supprime pas l'incertitude sur d'autres entrées.
 
@@ -133,7 +133,7 @@ Références : ''' + old.rsplit('Références : ', 1)[1]
 (ROOT / 'docs/rapport_final.md').write_text(header + section(1) + '\n' + section(2) + '\n' + section(3) + body + section(8) + ending + references)
 one = f'''# FraudLab - fiche de synthèse actualisée
 
-**ECE MSc2 IA, 2026-2027.** Ahmed FILALI, Meriem SABRI, Flavio TAUZIN. Version locale 0.3.0-rc2, 17 décembre 2026. Présentation reportée.
+**ECE MSc2 IA, 2026-2027.** Ahmed FILALI, Meriem SABRI, Flavio TAUZIN. Version locale 0.3.0-rc2. Mesures du 17 décembre 2026, support de soutenance actualisé le 18 décembre.
 
 **Contributions collectives.** Ahmed FILALI, Meriem SABRI et Flavio TAUZIN ont travaillé ensemble sur le cadrage et le ROI, les données et la diffusion (J1), l'orchestration et l'évaluation Multi-LLM (J2), l'industrialisation et la rédaction. Aucun bloc n'est attribué exclusivement à un membre.
 
