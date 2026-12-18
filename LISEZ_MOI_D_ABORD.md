@@ -20,8 +20,11 @@ La readiness d'une stratégie est consultable sur `/ready?strategy=cascade` (ou 
 - `experiments/verification_17dec/` : essais précédents conservés, y compris les échecs.
 - `evidence/final_verification.json` : statut précis des vérifications finales lorsqu'elles sont terminées.
 
-La présentation est reportée à la demande de Flavio. Les relectures humaines sont encore à compléter par le groupe.
-La base de démonstration contient des événements de tests sur des dossiers fictifs, y compris une décision simulée par le test du parcours. Ces événements ne constituent pas une annotation humaine.
+La présentation et la vidéo de démonstration sont prêtes. La vidéo est intégrée à la slide 12 du support Canva.
+
+**Validation humaine à terminer.** Les grilles de relecture sont disponibles dans `/review`. Les notes de qualité humaine restent à renseigner par les membres du groupe.
+
+**Données de démonstration.** La base locale contient les essais du parcours, dont des avis simulés pour vérifier leur enregistrement. Ces essais vérifient le fonctionnement de l'application ; ils ne remplacent pas une relecture humaine.
 
 ## Périmètre et provenance
 

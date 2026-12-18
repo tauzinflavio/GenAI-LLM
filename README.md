@@ -1,21 +1,19 @@
-> **Version locale intégrée 0.3.0-rc2** : commencer par [LISEZ_MOI_D_ABORD.md](LISEZ_MOI_D_ABORD.md). Application sur `http://127.0.0.1:8785/`. Les derniers résultats sont dans le rapport actualisé ; les essais historiques restent archivés. Présentation reportée.
+> **Version locale intégrée 0.3.0-rc2** : commencer par [LISEZ_MOI_D_ABORD.md](LISEZ_MOI_D_ABORD.md). Application sur `http://127.0.0.1:8785/`. Les derniers résultats sont dans le rapport actualisé ; les essais historiques restent archivés. Présentation et vidéo de démonstration disponibles.
 
 # FraudLab — fraude bancaire, diffusion et Multi-LLM
 
 ECE Paris · MSc2 Artificial Intelligence · 2026–2027 · projet fil rouge des modules **Generative AI and Diffusion Models** (J1) et **Multi-LLM Architectures and Eco-Responsible AI** (J2).
-Version candidate `v1.1-rc1` (TP09 : industrialisation, monitoring, optimisation) · version stable `v1.0-stable`.
+Version courante `0.3.0-rc2`. Les tags des versions précédentes sont conservés pour suivre les mesures et les essais de retour arrière.
 
 FraudLab aide un analyste fraude à traiter les alertes de transactions par carte : un détecteur pondéré score la transaction, un **DDPM tabulaire** est évalué pour enrichir les fraudes rares (J1), et une **orchestration de deux LLM locaux** rédige une note d'aide à la revue au format JSON strictement contrôlé (J2). Tout tourne en local (Mac M2 8 Go, CPU), sans clé API ni donnée client.
 
 ## Équipe et contributions
 
-| Membre | Contributions (J1 · J2 · TP09 · livrables) |
-|---|---|
-| Ahmed FILALI | J1 : préparation des données et baselines · J2 : jeu d'évaluation gelé et benchmarks · TP09 : tests de charge et panne contrôlée · business case et ROI |
-| Meriem SABRI | J1 : évaluation de la diffusion (fidélité, test final) · J2 : orchestration Multi-LLM (routing, cascade) · TP09 : SLO, alertes, FinOps et Green AI · rapport final |
-| Flavio TAUZIN | J1 : entraînement du DDPM et studio de diffusion · J2 : gardes, contrôle JSON et mini-lab M01 · TP09 : application/API, CI, cache et rollback · intégration du dépôt |
+Ahmed FILALI, Meriem SABRI et Flavio TAUZIN présentent le projet comme un travail collectif sur le cadrage, les expériences J1/J2, l'industrialisation et les livrables. Les contributions déclarées sont regroupées dans `configs/team.json` et la fiche de synthèse.
 
-Organisation : les trois membres ont travaillé en parallèle sur J1, J2 et l'industrialisation, chacun prenant une partie de chaque bloc. Cadrage métier, choix des modèles, analyse des résultats et rédaction du rapport et de la fiche de synthèse ont été faits ensemble.
+La répartition de l'oral est distincte : Flavio présente les slides 1–4, Meriem les slides 5–8 et Ahmed les slides 9–11. La vidéo de démonstration est intégrée à la slide 12.
+
+Présentation : [ouvrir le support Canva](https://www.canva.com/design/DAHeEGf5jQc/9MCgk2Ad8C6sKadTBRw6tA/edit).
 
 ## Où trouver quoi (pour la correction)
 
@@ -38,11 +36,11 @@ python3.14 -m venv .venv
 .venv/bin/pip install -r requirements.txt
 cp .env.example .env                    # configuration locale, aucun secret
 .venv/bin/python src/prepare_demo.py    # télécharge données OpenML + 2 modèles HF (révisions figées), ~3 min
-.venv/bin/python scripts/serve.py       # http://127.0.0.1:8784/
+.venv/bin/python scripts/serve.py --port 8785 --cache 1
 ```
 
-- Application : `http://127.0.0.1:8784/` · **tableau de bord opérationnel** : `http://127.0.0.1:8784/ops`
-- Santé : `/health` (processus vivant), `/ready` (deux modèles chargés)
+- Application : `http://127.0.0.1:8785/` · **tableau de bord opérationnel** : `http://127.0.0.1:8785/ops`
+- Santé : `/health` (processus vivant), `/ready` (rôles nécessaires à la stratégie prêts ; Qwen seul par défaut)
 - Options : `--port`, `--cache 0|1` (surchargent `.env`). Le serveur écoute uniquement sur 127.0.0.1.
 - Les téléchargements initiaux demandent un accès réseau ; l'inférence est ensuite locale (`HF_HUB_OFFLINE=1`). Données brutes, poids (≈ 1,6 Go), SQLite et logs sont exclus de Git.
 
@@ -66,10 +64,10 @@ La CI GitHub Actions (`.github/workflows/ci.yml`) s'exécute à chaque push/PR :
 | Bloc | Résultat (mesuré sauf mention) |
 |---|---|
 | J1 diffusion | AP validation : pondération 0,753 > DDPM x4 0,684 > original 0,624 ; test final : DDPM x4 0,755 vs pondération 0,744, écart non significatif (IC bootstrap −0,060 ; +0,084). Supériorité de la diffusion **non démontrée**. |
-| J2 Multi-LLM (jeu gelé, 10 cas) | B0 SmolLM2 5/10 · **B1 Qwen 9/10** · V2 routing 7/10 · V2 cascade 6/10 (timeout réel). Le Multi-LLM n'améliore pas la qualité : B1 retenu en production, l'orchestrateur garde gardes, budgets et fallback. |
-| Optimisation (cache exact) | À c=1 : débit utile +77 %, appels LLM −50 %, énergie/succès −44 % (estimée), qualité identique ; cache chaud : P95 6,89 s → 0,007 s. Sans effet sur la capacité pour des requêtes nouvelles. |
-| Résilience | Panne détectée par alerte en 0,54 s, 503 bornés, reprise en 16,4 s ; rollback vers la version stable en 22,9 s. |
-| Décision | **GO sous conditions** (pilote local mono-analyste supervisé) · **NO-GO** 1 000 utilisateurs sur une instance. |
+| J2 Multi-LLM (jeu gelé, 10 cas) | B0 SmolLM2 5/10 · **B1 Qwen 9/10** · V2 routing 7/10 · V2 cascade 9/10. Le Multi-LLM n'améliore pas la qualité : B1 retenu en production, l'orchestrateur garde gardes, budgets et fallback. |
+| Optimisation (cache exact) | À concurrence 1 : 18/20 succès avec et sans cache ; 20 appels sans cache, 2 avec cache chaud ; P95 HTTP 200 : 2,069 s puis 0,006 s. Le cache bénéficie aux répétitions, avec une capacité limitée sur les demandes nouvelles. |
+| Résilience | Première inférence non cachée 11,47 s après la panne ; aucun rejeu automatique de la requête échouée. Retour arrière validé vers `rollback-safe-rc1` en 84,28 s, chargement compris. |
+| Décision | **GO sous conditions** pour une démonstration locale supervisée ; **NO-GO** pour une décision bancaire réelle ou 1 000 utilisateurs sur une instance. |
 
 ## Limites et sécurité
 
