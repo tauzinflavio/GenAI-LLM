@@ -120,17 +120,17 @@ La relecture humaine reste obligatoire : 158 sorties et grilles sont préparées
 Les premiers essais après vérification ont échoué à cause de timeouts (3/10 puis 8/10 en mono-B), et sont conservés dans `experiments/verification_17dec`. Le profil mémoire et SDPA répondent à ce diagnostic. Un succès sur dix cas ne supprime pas l'incertitude sur d'autres entrées.
 
 
-## 10. Contributions et références
+## 10. Contributions collectives et références
 
-Répartition indiquée dans la version de Claude, à confirmer par les membres.
+**Ahmed FILALI, Meriem SABRI et Flavio TAUZIN : contribution collective aux deux modules et à la finalisation du projet.**
 
-
-| Membre | Contributions (J1 · J2 · TP09 · livrables) |
+| Bloc | Contribution commune aux trois membres |
 |---|---|
-| Ahmed FILALI | J1 : préparation des données et baselines · J2 : jeu d'évaluation gelé et benchmarks · TP09 : tests de charge et panne contrôlée · business case et ROI |
-| Meriem SABRI | J1 : évaluation de la diffusion (fidélité, test final) · J2 : orchestration Multi-LLM (routing, cascade) · TP09 : SLO, alertes, FinOps et Green AI · rapport final |
-| Flavio TAUZIN | J1 : entraînement du DDPM et studio de diffusion · J2 : gardes, contrôle JSON et mini-lab M01 · TP09 : application/API, CI, cache et rollback · intégration du dépôt |
+| Cadrage et business case | Problématique, hypothèses, choix du cas d'usage, coûts, ROI et limites métier |
+| J1 - GenAI et diffusion | Préparation des données, baselines, expérimentation DDPM et analyse des résultats |
+| J2 - Multi-LLM et Green AI | Choix des modèles, orchestration, benchmarks, analyse des coûts et estimations environnementales |
+| Industrialisation et rendu | Application, API, tests, monitoring, résilience, intégration et rédaction des livrables |
 
-Organisation : les trois membres ont travaillé en parallèle sur J1, J2 et l'industrialisation, chacun prenant une partie de chaque bloc. Cadrage métier, choix des modèles, analyse des résultats et rédaction du rapport et de la fiche de synthèse ont été faits ensemble.
+Le travail est présenté comme une réalisation collective : les choix, les expérimentations et l'analyse sont communs, sans attribution exclusive d'un module ou d'un bloc à une personne.
 
 Références : Ho, Jain, Abbeel, *Denoising Diffusion Probabilistic Models*, NeurIPS 2020 ; Kotelnikov et al., *TabDDPM*, ICML 2023 ; OpenML 1597 ; RTE, Bilan électrique 2025 (émissions) ; supports ECE (syllabi, TP04–TP09).

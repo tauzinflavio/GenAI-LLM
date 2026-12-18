@@ -2,6 +2,8 @@
 
 **ECE MSc2 IA, 2026-2027.** Ahmed FILALI, Meriem SABRI, Flavio TAUZIN. Version locale 0.3.0-rc2, 17 décembre 2026. Présentation reportée.
 
+**Contributions collectives.** Ahmed FILALI, Meriem SABRI et Flavio TAUZIN ont travaillé ensemble sur le cadrage et le ROI, les données et la diffusion (J1), l'orchestration et l'évaluation Multi-LLM (J2), l'industrialisation et la rédaction. Aucun bloc n'est attribué exclusivement à un membre.
+
 **Objectif.** Préparer une revue d'alerte fraude sous contrôle humain. Tester l'augmentation par diffusion et comparer un mono-LLM à une orchestration Multi-LLM, avec coûts et limites explicites. Aucune décision bancaire automatique.
 
 **J1.** Données publiques anonymisées, partitions chronologiques. La pondération atteint une AP de validation de 0,7532 contre 0,6836 pour DDPM x4. L'écart au test ne prouve pas une supériorité de la diffusion : l'intervalle de confiance contient zéro. Le studio de diffusion reste démontrable.

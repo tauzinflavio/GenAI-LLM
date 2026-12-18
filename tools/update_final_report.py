@@ -115,11 +115,27 @@ La relecture humaine reste obligatoire : 158 sorties et grilles sont préparées
 Les premiers essais après vérification ont échoué à cause de timeouts (3/10 puis 8/10 en mono-B), et sont conservés dans `experiments/verification_17dec`. Le profil mémoire et SDPA répondent à ce diagnostic. Un succès sur dix cas ne supprime pas l'incertitude sur d'autres entrées.
 
 '''
-references = '\n## 10. Contributions et références\n\nRépartition indiquée dans la version de Claude, à confirmer par les membres.\n\n' + section(11).split('\n',1)[1]
+references = '''
+## 10. Contributions collectives et références
+
+**Ahmed FILALI, Meriem SABRI et Flavio TAUZIN : contribution collective aux deux modules et à la finalisation du projet.**
+
+| Bloc | Contribution commune aux trois membres |
+|---|---|
+| Cadrage et business case | Problématique, hypothèses, choix du cas d'usage, coûts, ROI et limites métier |
+| J1 - GenAI et diffusion | Préparation des données, baselines, expérimentation DDPM et analyse des résultats |
+| J2 - Multi-LLM et Green AI | Choix des modèles, orchestration, benchmarks, analyse des coûts et estimations environnementales |
+| Industrialisation et rendu | Application, API, tests, monitoring, résilience, intégration et rédaction des livrables |
+
+Le travail est présenté comme une réalisation collective : les choix, les expérimentations et l'analyse sont communs, sans attribution exclusive d'un module ou d'un bloc à une personne.
+
+Références : ''' + old.rsplit('Références : ', 1)[1]
 (ROOT / 'docs/rapport_final.md').write_text(header + section(1) + '\n' + section(2) + '\n' + section(3) + body + section(8) + ending + references)
 one = f'''# FraudLab - fiche de synthèse actualisée
 
 **ECE MSc2 IA, 2026-2027.** Ahmed FILALI, Meriem SABRI, Flavio TAUZIN. Version locale 0.3.0-rc2, 17 décembre 2026. Présentation reportée.
+
+**Contributions collectives.** Ahmed FILALI, Meriem SABRI et Flavio TAUZIN ont travaillé ensemble sur le cadrage et le ROI, les données et la diffusion (J1), l'orchestration et l'évaluation Multi-LLM (J2), l'industrialisation et la rédaction. Aucun bloc n'est attribué exclusivement à un membre.
 
 **Objectif.** Préparer une revue d'alerte fraude sous contrôle humain. Tester l'augmentation par diffusion et comparer un mono-LLM à une orchestration Multi-LLM, avec coûts et limites explicites. Aucune décision bancaire automatique.
 
